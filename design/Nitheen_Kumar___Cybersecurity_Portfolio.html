@@ -1,0 +1,3462 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-mode="terminal">
+<head>
+  <!--
+  =============================================================================
+  HOW TO EDIT THIS PORTFOLIO (Quick Guide)
+  =============================================================================
+  1. PERSONAL DATA:
+     Scroll to the <script> section at the bottom and edit `const DATA = { ... }`.
+     Every section in Classic Mode AND every command in Terminal Mode reads
+     directly from `DATA`. You never need to edit HTML text in two places.
+
+  2. CONTACT FORM ENDPOINT:
+     In the <script> section, replace:
+       const FORM_ENDPOINT = "YOUR_GOOGLE_APPS_SCRIPT_URL";
+     with your deployed Google Apps Script Web App URL (or Formspree/API URL).
+     While it remains the placeholder string, the form automatically provides
+     a working `mailto:` fallback using `DATA.links.email`.
+
+  3. PROFILE PHOTO:
+     Place your portrait image at `./assets/profile.png` relative to this
+     `index.html` file (or update `DATA.profilePhoto`). If the image file is
+     missing, a clean monogram fallback is shown automatically.
+  =============================================================================
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nitheen Kumar — Cybersecurity Portfolio</title>
+  <meta name="description" content="B.Tech Cybersecurity student at IIIT Kottayam. Explore via interactive terminal or classic view." />
+
+  <!-- Allowed external resource: Google Fonts (Space Grotesk + JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES
+       ========================================================================= */
+    :root {
+      --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --accent: #FFD60A;
+      --accent-ink: #0A0A0A;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --nav-height: 68px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 380ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-med: 480ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-slow: 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Dark Theme (Default) */
+    html[data-theme="dark"] {
+      --bg: #000000;
+      --bg-elevated: rgba(16, 16, 18, 0.88);
+      --bg-card: rgba(18, 18, 22, 0.82);
+      --bg-terminal: rgba(10, 10, 12, 0.94);
+      --bg-terminal-bar: #141418;
+      --text: #F5F5F7;
+      --text-muted: #A1A1AA;
+      --text-dim: #71717A;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 214, 10, 0.45);
+      --accent-text: #FFD60A;
+      --accent-soft: rgba(255, 214, 10, 0.12);
+      --success: #4ADE80;
+      --success-ink: #052E16;
+      --danger: #F87171;
+      --grid-dot: transparent;
+      --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Light Theme */
+    html[data-theme="light"] {
+      --bg: #F7F5EE;
+      --bg-elevated: rgba(255, 253, 248, 0.92);
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-terminal: #EFECE3;
+      --bg-terminal-bar: #E4E0D4;
+      --text: #111113;
+      --text-muted: #4B4B53;
+      --text-dim: #71717A;
+      --border: rgba(17, 17, 19, 0.14);
+      --border-strong: rgba(17, 17, 19, 0.42);
+      /* Accessible dark-amber for small text on light paper, keeping #FFD60A as brand accent */
+      --accent-text: #8A6D00;
+      --accent-soft: rgba(255, 214, 10, 0.28);
+      --success: #15803D;
+      --success-ink: #FFFFFF;
+      --danger: #B91C1C;
+      --grid-dot: rgba(17, 17, 19, 0.12);
+      --shadow-card: 0 16px 40px rgba(17, 17, 19, 0.08);
+    }
+
+    /* =========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--nav-height) + 12px);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      transition: background-color 400ms var(--ease-spring), color 400ms var(--ease-spring);
+    }
+
+    /* Fallback 400ms color crossfade when View Transitions API is unsupported */
+    html.theme-crossfade,
+    html.theme-crossfade *,
+    html.theme-crossfade *::before,
+    html.theme-crossfade *::after {
+      transition:
+        background-color 400ms var(--ease-spring),
+        color 400ms var(--ease-spring),
+        border-color 400ms var(--ease-spring) !important;
+    }
+
+    /* Circular reveal via View Transitions API (no flash) */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) { z-index: 1; }
+    ::view-transition-new(root) { z-index: 9999; }
+
+    /* Light mode subtle dotted paper grid */
+    html[data-theme="light"] body {
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Starfield canvas (active in dark mode) */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 1;
+      transition: opacity var(--transition-med);
+    }
+
+    html[data-theme="light"] #starfield {
+      opacity: 0;
+    }
+
+    /* Accessible skip link & focus states */
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 9999;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 10px 16px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: top var(--transition-fast);
+    }
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    #terminal-input:focus-visible {
+      outline: none;
+    }
+
+    a {
+      color: var(--accent-text);
+      text-underline-offset: 4px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       3. TOP NAVIGATION BAR (Always visible for Mode + Theme switching)
+       ========================================================================= */
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      z-index: 100;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .nav-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      position: relative;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Hide classic section links when in terminal mode */
+    html[data-mode="terminal"] .nav-links,
+    html[data-mode="terminal"] .nav-hamburger {
+      display: none !important;
+    }
+
+    /* Sliding liquid pill indicator for classic nav */
+    .nav-liquid-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition:
+        left 440ms var(--ease-spring),
+        width 440ms var(--ease-spring),
+        transform 440ms var(--ease-spring),
+        opacity 360ms var(--ease-spring);
+      will-change: left, width, transform, opacity;
+    }
+
+    .nav-liquid-pill.visible {
+      opacity: 1;
+    }
+
+    .nav-links li {
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-links a {
+      display: block;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: color var(--transition-fast);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--accent-text);
+    }
+
+    .nav-links a.active {
+      font-weight: 700;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* High-liquidity Segmented Mode Toggle (Terminal | Classic) */
+    .mode-toggle {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      background: var(--bg-card);
+    }
+
+    .mode-liquid-track {
+      position: absolute;
+      inset: 2px;
+      z-index: 0;
+      pointer-events: none;
+      filter: url(#liquid-goo);
+    }
+
+    .mode-liquid-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0;
+      border-radius: 5px;
+      background: var(--accent);
+      transform-origin: center;
+      transition:
+        transform 540ms var(--ease-spring),
+        width 540ms var(--ease-spring);
+      will-change: transform, width;
+    }
+
+    .mode-liquid-thumb.is-morphing {
+      animation: liquid-thumb-stretch 540ms var(--ease-spring);
+    }
+
+    .mode-liquid-drop {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      margin-top: -7px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      transition:
+        transform 640ms var(--ease-spring),
+        opacity 320ms var(--ease-spring);
+      will-change: transform, opacity;
+    }
+
+    .mode-liquid-drop.is-morphing {
+      opacity: 0.95;
+    }
+
+    @keyframes liquid-thumb-stretch {
+      0% { scale: 1 1; }
+      38% { scale: 1.24 0.82; }
+      72% { scale: 0.94 1.06; }
+      100% { scale: 1 1; }
+    }
+
+    .mode-btn {
+      position: relative;
+      z-index: 2;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 4px;
+      transition: color var(--transition-fast);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+
+    /* Header Liquid Scroll Filament */
+    .header-liquid-rail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      pointer-events: none;
+      overflow: visible;
+      filter: url(#liquid-goo);
+      opacity: 0;
+      transition: opacity 400ms var(--ease-spring);
+    }
+
+    html[data-mode="classic"] .header-liquid-rail {
+      opacity: 1;
+    }
+
+    .header-liquid-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      background: linear-gradient(90deg, rgba(255, 214, 10, 0.55), var(--accent));
+      transform: scaleX(var(--scroll-progress, 0));
+      will-change: transform;
+    }
+
+    .header-liquid-drop {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--scroll-progress, 0) * 100%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: translate3d(-50%, -50%, 0) scale(var(--scroll-drop-scale, 0.7));
+      box-shadow: 0 0 14px rgba(255, 214, 10, 0.75);
+      transition: transform 280ms var(--ease-spring);
+      will-change: left, transform;
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color var(--transition-fast);
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .nav-hamburger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Mobile Drawer (smooth transform + opacity, no display:none snap) */
+    .mobile-drawer {
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      z-index: 99;
+      opacity: 0;
+      transform: translate3d(0, -12px, 0);
+      pointer-events: none;
+      transition:
+        opacity var(--transition-fast),
+        transform var(--transition-med);
+    }
+    .mobile-drawer.open {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+    .mobile-drawer ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .mobile-drawer a {
+      display: block;
+      padding: 10px 12px;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+    }
+    .mobile-drawer a.active,
+    .mobile-drawer a:hover {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent-text);
+    }
+
+    @media (min-width: 960px) {
+      .nav-links {
+        display: flex;
+      }
+      .nav-hamburger,
+      .mobile-drawer {
+        display: none !important;
+      }
+    }
+
+    /* =========================================================================
+       4. LAYOUT CONTAINERS, ANIMATED MODE SWITCH & LIQUID BUTTON PRIMITIVES
+       ========================================================================= */
+    main {
+      position: relative;
+      z-index: 1;
+      padding-top: var(--nav-height);
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    .liquid-mode-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .liquid-mode-curtain[data-phase="to-classic"] {
+      visibility: visible;
+      animation: liquid-curtain-up 680ms var(--ease-spring) forwards;
+    }
+
+    .liquid-mode-curtain[data-phase="to-terminal"] {
+      visibility: visible;
+      animation: liquid-curtain-down 680ms var(--ease-spring) forwards;
+    }
+
+    .liquid-curtain-wave {
+      position: absolute;
+      left: -10%;
+      width: 120%;
+      height: 150%;
+      top: -25%;
+    }
+
+    @keyframes liquid-curtain-up {
+      0% { opacity: 0; transform: translate3d(0, 100%, 0) scaleY(1.15); }
+      42% { opacity: 0.96; transform: translate3d(0, 0%, 0) scaleY(1.04); }
+      100% { opacity: 0; transform: translate3d(0, -100%, 0) scaleY(0.92); }
+    }
+
+    @keyframes liquid-curtain-down {
+      0% { opacity: 0; transform: translate3d(0, -100%, 0) scaleY(1.15); }
+      42% { opacity: 0.96; transform: translate3d(0, 0%, 0) scaleY(1.04); }
+      100% { opacity: 0; transform: translate3d(0, 100%, 0) scaleY(0.92); }
+    }
+
+    #terminal-view,
+    #classic-view,
+    #site-footer {
+      transition:
+        opacity 420ms var(--ease-spring),
+        transform 520ms var(--ease-spring),
+        filter 460ms var(--ease-spring);
+      will-change: transform, opacity, filter;
+    }
+
+    .view-exiting {
+      opacity: 0 !important;
+      transform: translate3d(0, -26px, 0) scale(0.965) !important;
+      filter: blur(8px) !important;
+      pointer-events: none !important;
+    }
+
+    .view-entering {
+      animation: view-flow-in 580ms var(--ease-spring) both;
+    }
+
+    @keyframes view-flow-in {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 34px, 0) scale(0.975);
+        filter: blur(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px);
+      }
+    }
+
+    .view-stagger {
+      animation: view-flow-in 560ms var(--ease-spring) both;
+      animation-delay: calc(var(--stagger, 0) * 75ms);
+    }
+
+    /* Liquid interactive button system */
+    .liquid-btn {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      --x: 50%;
+      --y: 50%;
+      --mag-x: 0px;
+      --mag-y: 0px;
+      transform: translate3d(var(--mag-x), var(--mag-y), 0);
+      transition:
+        transform var(--transition-med),
+        color var(--transition-fast),
+        border-color var(--transition-fast),
+        background-color var(--transition-fast),
+        box-shadow var(--transition-med);
+      will-change: transform;
+    }
+
+    .liquid-btn:active {
+      transform: translate3d(var(--mag-x), var(--mag-y), 0) scale(0.97);
+    }
+
+    /* Gooey SVG filter strictly on fill layer, never on button text */
+    .liquid-fill-layer {
+      position: absolute;
+      inset: -6px;
+      z-index: 0;
+      pointer-events: none;
+      filter: url(#liquid-goo);
+    }
+
+    .liquid-blob {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: 240%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: var(--liquid-fill, var(--accent));
+      transform: translate3d(-50%, -50%, 0) scale(0);
+      opacity: 0;
+      transition:
+        transform var(--transition-slow),
+        opacity var(--transition-fast);
+      will-change: transform, opacity;
+    }
+
+    .liquid-btn.is-primary {
+      --liquid-fill: #FFF066;
+    }
+
+    .liquid-ripple-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    .liquid-ripple {
+      position: absolute;
+      left: var(--rx, 50%);
+      top: var(--ry, 50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.35;
+      transform: translate3d(-50%, -50%, 0) scale(0);
+      animation: liquid-ripple-expand 560ms var(--ease-spring) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes liquid-ripple-expand {
+      0% { transform: translate3d(-50%, -50%, 0) scale(0); opacity: 0.38; }
+      100% { transform: translate3d(-50%, -50%, 0) scale(12); opacity: 0; }
+    }
+
+    .liquid-label {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: inherit;
+      width: 100%;
+      transition: color var(--transition-fast);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .liquid-btn:hover .liquid-blob,
+      .liquid-btn:focus-visible .liquid-blob {
+        transform: translate3d(-50%, -50%, 0) scale(1);
+        opacity: 1;
+      }
+
+      .liquid-btn:not(.is-primary):hover,
+      .liquid-btn:not(.is-primary):focus-visible {
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+
+      .liquid-btn:not(.is-primary):hover .liquid-label,
+      .liquid-btn:not(.is-primary):focus-visible .liquid-label {
+        color: var(--accent-ink);
+      }
+
+      .liquid-btn.is-primary:hover,
+      .liquid-btn.is-primary:focus-visible {
+        box-shadow: 0 10px 28px rgba(255, 214, 10, 0.28);
+      }
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =========================================================================
+       5. TERMINAL MODE
+       ========================================================================= */
+    #terminal-view {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 20px 28px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .terminal-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .terminal-intro-badge {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .skip-classic-btn {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .skip-classic-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 214, 10, 0.25);
+    }
+
+    .terminal-window {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: clamp(380px, 64vh, 540px);
+    }
+
+    .terminal-chrome {
+      background: var(--bg-terminal-bar);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chrome-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .chrome-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .chrome-dot:nth-child(1) { background: #FF5F56; }
+    .chrome-dot:nth-child(2) { background: #FFBD2E; }
+    .chrome-dot:nth-child(3) { background: #27C93F; }
+
+    .chrome-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .terminal-output {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      scroll-behavior: smooth;
+    }
+
+    .term-line {
+      margin: 0 0 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .term-cmd-echo {
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    .term-prompt {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .term-accent {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .term-muted {
+      color: var(--text-muted);
+    }
+
+    .term-success {
+      color: var(--success);
+    }
+
+    .term-error {
+      color: var(--danger);
+    }
+
+    .term-banner {
+      border-left: 3px solid var(--accent);
+      padding: 8px 14px;
+      margin: 10px 0 14px;
+      background: var(--accent-soft);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-terminal);
+    }
+
+    .terminal-input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    #terminal-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      outline: none;
+      caret-color: var(--accent);
+    }
+
+    .cursor-block {
+      display: inline-block;
+      width: 8px;
+      height: 1.1em;
+      background: var(--accent);
+      animation: blink 1s step-end infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* Click-to-run command chips (mobile + quick discovery) */
+    .command-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .cmd-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.78rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .cmd-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* =========================================================================
+       6. CLASSIC MODE — SECTIONS & LARGE TYPOGRAPHY
+       ========================================================================= */
+    .section,
+    .hero-section {
+      scroll-margin-top: calc(var(--nav-height) + 12px);
+    }
+
+    .section {
+      padding: 88px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section:last-of-type {
+      border-bottom: none;
+    }
+
+    /* Liquid scroll flow reveals + inertial drift */
+    .reveal-child {
+      opacity: 0;
+      transform: translate3d(0, 34px, 0) scale(0.98);
+      filter: blur(5px);
+      transition:
+        opacity 580ms var(--ease-spring),
+        transform 640ms var(--ease-spring),
+        filter 580ms var(--ease-spring);
+      transition-delay: calc(var(--stagger-index, 0) * 80ms);
+      will-change: transform, opacity, filter;
+    }
+
+    .reveal-visible .reveal-child {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translate3d(0, var(--scroll-lag, 0px), 0) skewY(var(--scroll-skew, 0deg));
+      transition-delay: 0ms;
+    }
+
+    .section-eyebrow {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-text);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    /* Very large headings as requested: clamp(3rem, 10vw, 8rem) */
+    .display-heading {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 10vw, 8rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      margin: 0 0 28px;
+      word-break: break-word;
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 7vw, 5.2rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      margin: 0 0 32px;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      padding: 64px 0 88px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 36px;
+      align-items: center;
+    }
+
+    @media (min-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1.4fr 0.8fr;
+      }
+    }
+
+    .hero-role-line {
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      color: var(--accent-text);
+      min-height: 1.8em;
+      margin: 0 0 12px;
+      font-weight: 700;
+    }
+
+    .hero-tagline {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 56ch;
+      margin: 0 0 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 1px solid var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform var(--transition-fast);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color var(--transition-fast);
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    /* Currently Status Card */
+    .status-card {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+    }
+
+    .status-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(255, 214, 10, 0.7);
+      animation: pulse-ring 2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(255, 214, 10, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(255, 214, 10, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 214, 10, 0); }
+    }
+
+    /* Profile Photo Card */
+    .profile-frame {
+      position: relative;
+      max-width: 320px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      overflow: hidden;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .profile-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 8px;
+    }
+
+    .profile-fallback.visible {
+      display: flex;
+    }
+
+    .profile-monogram {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      line-height: 1;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .grid-2 {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 720px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 860px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .tag-accent {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Project Cards & Expandable Details */
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .project-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      margin: 0 0 8px;
+    }
+
+    .project-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin: 0 0 14px;
+    }
+
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .project-details-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-rows 440ms var(--ease-spring),
+        opacity 380ms var(--ease-spring);
+    }
+
+    .project-details-wrap.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .project-details-inner {
+      overflow: hidden;
+    }
+
+    .project-details-panel {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       7. PACKET JOURNEY LEARNING ROADMAP
+       ========================================================================= */
+    .packet-roadmap {
+      position: relative;
+      padding-left: 36px;
+      margin-top: 24px;
+    }
+
+    .packet-track {
+      position: absolute;
+      left: 11px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .packet-dot {
+      position: absolute;
+      left: 4px;
+      top: 12px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 18px var(--accent), 0 0 32px rgba(255, 214, 10, 0.55);
+      transform: translate3d(0, 0, 0);
+      transition: transform 420ms var(--ease-spring);
+      z-index: 2;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .roadmap-node {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .roadmap-marker {
+      position: absolute;
+      left: -31px;
+      top: 18px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      z-index: 1;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .roadmap-node[data-state="done"] .roadmap-marker {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .roadmap-node[data-state="current"] .roadmap-marker {
+      background: var(--accent);
+      border-color: var(--accent);
+      animation: pulse-ring 1.8s infinite;
+    }
+
+    .roadmap-node[data-state="future"] .roadmap-card {
+      opacity: 0.68;
+    }
+
+    .roadmap-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .roadmap-btn .liquid-label {
+      justify-content: space-between;
+    }
+
+    .roadmap-note-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-rows 440ms var(--ease-spring),
+        opacity 380ms var(--ease-spring);
+    }
+
+    .roadmap-node.expanded .roadmap-note-wrap {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .roadmap-note-inner {
+      overflow: hidden;
+    }
+
+    .roadmap-note {
+      padding: 12px 18px 16px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       8. CONTACT FORM
+       ========================================================================= */
+    .contact-form {
+      display: grid;
+      gap: 16px;
+      max-width: 640px;
+    }
+
+    .form-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .form-field label {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    /* Honeypot hidden field */
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    /* Form Submit Morphing States */
+    #contact-submit {
+      min-width: 160px;
+      min-height: 44px;
+      justify-content: center;
+      transition:
+        transform var(--transition-med),
+        min-width var(--transition-med),
+        width var(--transition-med),
+        padding var(--transition-med),
+        border-radius var(--transition-med),
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        box-shadow var(--transition-med);
+    }
+
+    #contact-submit[data-state="loading"] {
+      min-width: 52px;
+      width: 52px;
+      padding-left: 0;
+      padding-right: 0;
+      border-radius: 999px;
+    }
+
+    #contact-submit[data-state="success"] {
+      min-width: 150px;
+      border-radius: 999px;
+      background: var(--success);
+      border-color: var(--success);
+      color: var(--success-ink);
+    }
+
+    #contact-submit[data-state="error"] {
+      animation: gentle-shake 440ms var(--ease-spring);
+    }
+
+    @keyframes gentle-shake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-7px, 0, 0); }
+      40% { transform: translate3d(6px, 0, 0); }
+      60% { transform: translate3d(-4px, 0, 0); }
+      80% { transform: translate3d(3px, 0, 0); }
+    }
+
+    .submit-spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(10, 10, 10, 0.25);
+      border-top-color: var(--accent-ink);
+      animation: submit-spin 680ms cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      display: inline-block;
+    }
+
+    @keyframes submit-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .form-status {
+      font-size: 0.88rem;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+      border-width: 0;
+      transition:
+        opacity var(--transition-fast),
+        transform var(--transition-med),
+        max-height var(--transition-med),
+        padding var(--transition-fast);
+    }
+    .form-status.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      max-height: 200px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      border-width: 1px;
+    }
+    .form-status.success {
+      border-style: solid;
+      border-color: var(--success);
+      color: var(--success);
+      background: rgba(74, 222, 128, 0.08);
+    }
+    .form-status.error {
+      border-style: solid;
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.08);
+    }
+    .form-status.info {
+      border-style: solid;
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    footer {
+      padding: 36px 20px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =========================================================================
+       9. REDUCED MOTION SUPPORT
+       ========================================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .cursor-block,
+      .status-pulse,
+      .roadmap-node[data-state="current"] .roadmap-marker,
+      .liquid-ripple,
+      .view-entering,
+      .view-stagger,
+      #contact-submit[data-state="error"],
+      .submit-spinner {
+        animation: none !important;
+      }
+      .liquid-blob {
+        display: none !important;
+      }
+      .liquid-btn {
+        transform: none !important;
+        transition: background-color 1ms, color 1ms, border-color 1ms !important;
+      }
+      .liquid-btn:not(.is-primary):hover,
+      .liquid-btn:not(.is-primary):focus-visible {
+        background: var(--accent) !important;
+        color: var(--accent-ink) !important;
+      }
+      .reveal-child {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Global SVG gooey filter applied strictly to button fill layers, never button text -->
+  <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
+    <defs>
+      <filter id="liquid-goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"></feGaussianBlur>
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo"></feColorMatrix>
+      </filter>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Starfield background canvas (Dark theme) -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- Organic Liquid Wave Curtain for Terminal <-> Classic Mode Shifts -->
+  <div class="liquid-mode-curtain" id="liquid-mode-curtain" data-phase="idle" aria-hidden="true">
+    <svg class="liquid-curtain-wave" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="liquid-wave-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="rgba(255, 214, 10, 0.28)"></stop>
+          <stop offset="50%" stop-color="rgba(255, 214, 10, 0.14)"></stop>
+          <stop offset="100%" stop-color="rgba(255, 214, 10, 0.30)"></stop>
+        </linearGradient>
+      </defs>
+      <path d="M0,120 C260,20 520,220 760,120 C1020,20 1240,180 1440,90 L1440,780 C1180,870 940,680 680,790 C420,890 200,720 0,810 Z" fill="var(--bg)" fill-opacity="0.88"></path>
+      <path d="M0,150 C300,40 540,250 820,140 C1080,40 1260,200 1440,115 L1440,750 C1160,840 920,650 660,760 C400,860 180,690 0,780 Z" fill="url(#liquid-wave-grad)"></path>
+    </svg>
+  </div>
+
+  <!-- Fixed Top Navigation -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="#home" class="nav-brand" id="nav-brand-link">
+        <span class="nav-brand-dot" aria-hidden="true"></span>
+        <span id="nav-brand-name"></span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="nav-links">
+          <li class="nav-liquid-pill" id="nav-liquid-pill" aria-hidden="true"></li>
+          <li><a href="#home" data-section="home">Home</a></li>
+          <li><a href="#about" data-section="about">About</a></li>
+          <li><a href="#education" data-section="education">Education</a></li>
+          <li><a href="#skills" data-section="skills">Skills</a></li>
+          <li><a href="#projects" data-section="projects">Projects</a></li>
+          <li><a href="#learning" data-section="learning">Learning</a></li>
+          <li><a href="#contact" data-section="contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="mode-toggle" id="mode-toggle" role="group" aria-label="View mode">
+          <div class="mode-liquid-track" aria-hidden="true">
+            <div class="mode-liquid-thumb" id="mode-liquid-thumb"></div>
+            <div class="mode-liquid-drop" id="mode-liquid-drop"></div>
+          </div>
+          <button type="button" class="mode-btn" id="btn-mode-terminal" aria-pressed="true">Terminal</button>
+          <button type="button" class="mode-btn" id="btn-mode-classic" aria-pressed="false">Classic</button>
+        </div>
+
+        <button type="button" class="theme-btn" id="btn-theme-toggle" aria-label="Toggle color theme">
+          <span id="theme-label">Dark</span>
+        </button>
+
+        <button type="button" class="nav-hamburger" id="btn-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+          ☰
+        </button>
+      </div>
+    </div>
+    <div class="header-liquid-rail" aria-hidden="true">
+      <div class="header-liquid-bar"></div>
+      <div class="header-liquid-drop"></div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <ul>
+      <li><a href="#home" data-section="home">Home</a></li>
+      <li><a href="#about" data-section="about">About</a></li>
+      <li><a href="#education" data-section="education">Education</a></li>
+      <li><a href="#skills" data-section="skills">Skills</a></li>
+      <li><a href="#projects" data-section="projects">Projects</a></li>
+      <li><a href="#learning" data-section="learning">Learning</a></li>
+      <li><a href="#contact" data-section="contact">Contact</a></li>
+    </ul>
+  </div>
+
+  <main id="main-content">
+    <!-- =======================================================================
+         TERMINAL MODE
+         ======================================================================= -->
+    <section id="terminal-view" aria-label="Interactive portfolio terminal">
+      <div class="terminal-topbar">
+        <span class="terminal-intro-badge">
+          <span class="status-pulse" aria-hidden="true"></span>
+          <span id="terminal-status-badge"></span>
+        </span>
+        <button type="button" class="skip-classic-btn" id="btn-skip-classic">
+          Skip to classic view →
+        </button>
+      </div>
+
+      <div class="terminal-window" id="terminal-window">
+        <div class="terminal-chrome">
+          <div class="chrome-dots" aria-hidden="true">
+            <span class="chrome-dot"></span>
+            <span class="chrome-dot"></span>
+            <span class="chrome-dot"></span>
+          </div>
+          <span class="chrome-title">nk@portfolio: ~</span>
+          <span class="chrome-title">Tab: autocomplete</span>
+        </div>
+
+        <div class="terminal-output" id="terminal-output" aria-live="polite" tabindex="0"></div>
+
+        <form class="terminal-input-row" id="terminal-form" autocomplete="off">
+          <label for="terminal-input" class="term-prompt">nk@portfolio:~$</label>
+          <div class="terminal-input-wrap">
+            <input
+              id="terminal-input"
+              type="text"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              aria-label="Terminal command input"
+              placeholder="type 'help'..."
+            />
+            <span class="cursor-block" aria-hidden="true"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Click-to-run chips for mobile & fast exploration -->
+      <div class="command-chips" id="command-chips" aria-label="Quick terminal commands"></div>
+    </section>
+
+    <!-- =======================================================================
+         CLASSIC MODE (All content rendered dynamically from DATA)
+         ======================================================================= -->
+    <div id="classic-view">
+      <!-- HOME / HERO -->
+      <section id="home" class="hero-section">
+        <div class="container hero-grid">
+          <div>
+            <span class="section-eyebrow" id="hero-eyebrow"></span>
+            <h1 class="display-heading decrypt-heading" id="hero-name"></h1>
+            <p class="hero-role-line" id="hero-role" aria-live="polite"></p>
+            <p class="hero-tagline" id="hero-tagline"></p>
+
+            <div class="hero-actions">
+              <a href="#projects" class="btn-primary">View Projects</a>
+              <button type="button" class="btn-secondary" id="btn-open-terminal">Open Terminal Mode</button>
+            </div>
+
+            <div class="status-card" id="status-card" aria-label="Current learning status"></div>
+          </div>
+
+          <div class="profile-frame">
+            <img id="hero-photo" alt="Portrait" />
+            <div class="profile-fallback" id="hero-photo-fallback" aria-hidden="true">
+              <span class="profile-monogram" id="hero-monogram"></span>
+              <span class="term-muted" style="font-size:0.78rem;">./assets/profile.png</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="section">
+        <div class="container">
+          <span class="section-eyebrow">01 / PROFILE</span>
+          <h2 class="section-heading decrypt-heading">About</h2>
+          <div class="grid-2">
+            <div class="card">
+              <p id="about-summary" style="margin-top:0;"></p>
+              <p id="about-goal" class="term-accent" style="margin-bottom:0;"></p>
+            </div>
+            <div class="card">
+              <h3 style="margin-top:0;font-family:var(--font-display);">Links</h3>
+              <ul id="about-links" style="list-style:none;padding:0;margin:0;display:grid;gap:10px;"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDUCATION -->
+      <section id="education" class="section">
+        <div class="container">
+          <span class="section-eyebrow">02 / ACADEMICS</span>
+          <h2 class="section-heading decrypt-heading">Education</h2>
+          <div class="card" id="education-card"></div>
+        </div>
+      </section>
+
+      <!-- SKILLS -->
+      <section id="skills" class="section">
+        <div class="container">
+          <span class="section-eyebrow">03 / TOOLKIT</span>
+          <h2 class="section-heading decrypt-heading">Skills</h2>
+          <div class="grid-2" id="skills-grid"></div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="projects" class="section">
+        <div class="container">
+          <span class="section-eyebrow">04 / SECURITY BUILDS</span>
+          <h2 class="section-heading decrypt-heading">Projects</h2>
+          <div class="grid-3" id="projects-grid"></div>
+        </div>
+      </section>
+
+      <!-- LEARNING & CERTIFICATIONS -->
+      <section id="learning" class="section">
+        <div class="container">
+          <span class="section-eyebrow">05 / TRYHACKME &amp; ROADMAP</span>
+          <h2 class="section-heading decrypt-heading">Learning</h2>
+
+          <div class="grid-2" style="align-items:start;">
+            <div>
+              <h3 style="font-family:var(--font-display);margin-top:0;">Packet Journey</h3>
+              <p class="term-muted" style="font-size:0.88rem;">Scroll to trace the packet. Click any node to inspect what I'm doing here.</p>
+              <div class="packet-roadmap" id="packet-roadmap">
+                <div class="packet-track" aria-hidden="true"></div>
+                <div class="packet-dot" id="packet-dot" aria-hidden="true"></div>
+                <div id="roadmap-nodes"></div>
+              </div>
+            </div>
+
+            <div style="display:grid;gap:20px;">
+              <div class="card">
+                <h3 style="font-family:var(--font-display);margin-top:0;">TryHackMe Track</h3>
+                <ul id="thm-list" style="list-style:none;padding:0;margin:0;display:grid;gap:10px;"></ul>
+              </div>
+              <div class="card">
+                <h3 style="font-family:var(--font-display);margin-top:0;">Certifications</h3>
+                <ul id="certs-list" style="list-style:none;padding:0;margin:0;display:grid;gap:10px;"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact" class="section">
+        <div class="container">
+          <span class="section-eyebrow">06 / REACH OUT</span>
+          <h2 class="section-heading decrypt-heading">Contact</h2>
+
+          <div class="grid-2" style="align-items:start;">
+            <form class="contact-form card" id="contact-form" novalidate>
+              <!-- Hidden honeypot field for spam bots -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="hp-website">Leave this field empty</label>
+                <input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-field">
+                <label for="contact-name">Name *</label>
+                <input id="contact-name" name="name" type="text" required placeholder="Your name" />
+              </div>
+
+              <div class="form-field">
+                <label for="contact-email">Email *</label>
+                <input id="contact-email" name="email" type="email" required placeholder="you@example.com" />
+              </div>
+
+              <div class="form-field">
+                <label for="contact-phone">Phone (optional)</label>
+                <input id="contact-phone" name="phone" type="tel" placeholder="+91 ..." />
+              </div>
+
+              <div class="form-field">
+                <label for="contact-message">Message *</label>
+                <textarea id="contact-message" name="message" rows="4" required placeholder="Internship opportunity, security project, or hello..."></textarea>
+              </div>
+
+              <div>
+                <button type="submit" class="btn-primary" id="contact-submit">Send Message</button>
+              </div>
+
+              <div class="form-status" id="contact-status" role="status" aria-live="polite"></div>
+            </form>
+
+            <div class="card">
+              <h3 style="font-family:var(--font-display);margin-top:0;">Direct Channels</h3>
+              <p class="term-muted" style="font-size:0.88rem;">Prefer direct links or terminal commands? Everything is available below.</p>
+              <ul id="contact-links" style="list-style:none;padding:0;margin:0;display:grid;gap:12px;"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script>
+    /* =========================================================================
+       1. SINGLE SOURCE OF TRUTH: EDIT ALL PERSONAL DETAILS HERE
+       ========================================================================= */
+    const FORM_ENDPOINT = "YOUR_GOOGLE_APPS_SCRIPT_URL";
+
+    const DATA = {
+      name: "Nitheen Kumar",
+      monogram: "NK",
+      tagline: "B.Tech Cybersecurity student at IIIT Kottayam",
+      profilePhoto: "./assets/profile.png",
+      roles: [
+        "Cybersecurity Student",
+        "Aspiring Penetration Tester",
+        "Security Tool Builder"
+      ],
+      about: {
+        summary: "I am a B.Tech CSE (Cyber Security) undergraduate at IIIT Kottayam focused on building practical security tools, understanding network and web vulnerabilities, and sharpening offensive security fundamentals.",
+        goal: "Goal: Cybersecurity internship in 2027."
+      },
+      statusCard: {
+        status: "learning",
+        focus: "Jr Pentester",
+        next: "Web App Pentesting"
+      },
+      education: {
+        degree: "B.Tech CSE (Cyber Security)",
+        institution: "IIIT Kottayam",
+        cgpa: "8.57/10",
+        expectedGraduation: "April 2029",
+        coursework: [
+          "[coursework placeholder 1]",
+          "[coursework placeholder 2]",
+          "[coursework placeholder 3]",
+          "[coursework placeholder 4]"
+        ]
+      },
+      skills: [
+        { group: "Languages", items: ["Python", "Java", "JavaScript", "C++"] },
+        { group: "Web", items: ["HTML & CSS", "React.js", "Node.js", "Tailwind CSS"] },
+        { group: "Cybersecurity", items: ["Linux", "Network Security", "Nmap & Wireshark", "Web Security"] },
+        { group: "Tools", items: ["Git & GitHub", "Docker"] }
+      ],
+      projects: [
+        {
+          id: "netra-mail",
+          name: "NETRA-Mail",
+          summary: "Email phishing detector.",
+          tags: ["Python", "Cybersecurity", "Email Security"],
+          github: "[GitHub link placeholder — NETRA-Mail]",
+          learned: "[what I learned placeholder — NETRA-Mail]"
+        },
+        {
+          id: "phishing-shield-ai",
+          name: "Phishing Shield AI",
+          summary: "Chrome extension for phishing detection.",
+          tags: ["JavaScript", "Chrome Extension", "Web Security"],
+          github: "[GitHub link placeholder — Phishing Shield AI]",
+          learned: "[what I learned placeholder — Phishing Shield AI]"
+        },
+        {
+          id: "hackathon-email-threat",
+          name: "Hackathon Project (Optional Slot)",
+          summary: "AI-powered email threat detection platform.",
+          tags: ["Python", "AI", "Threat Detection"],
+          github: "[GitHub link placeholder — Hackathon Project]",
+          learned: "[what I learned placeholder — Hackathon Project]"
+        }
+      ],
+      learning: {
+        goal: "Cybersecurity internship in 2027",
+        tryHackMe: [
+          { name: "Pre Security", status: "done" },
+          { name: "Cyber Security 101", status: "finishing" },
+          { name: "Jr Penetration Tester", status: "next" },
+          { name: "Web Application Pentesting", status: "planned" }
+        ],
+        packetJourney: [
+          {
+            title: "Networking",
+            state: "done",
+            badge: "completed",
+            note: "Core TCP/IP, DNS, HTTP/S, packet analysis with Wireshark, and subnetting fundamentals."
+          },
+          {
+            title: "Linux",
+            state: "done",
+            badge: "completed",
+            note: "Command-line fluency, file permissions, process management, and bash scripting."
+          },
+          {
+            title: "Cyber Security 101",
+            state: "current",
+            badge: "finishing",
+            note: "Wrapping up TryHackMe Cyber Security 101 rooms across offensive and defensive basics."
+          },
+          {
+            title: "Jr Penetration Tester",
+            state: "future",
+            badge: "up next",
+            note: "Structured enumeration, exploitation methodology, privilege escalation, and reporting."
+          },
+          {
+            title: "Web App Pentesting",
+            state: "future",
+            badge: "planned",
+            note: "Deep dive into OWASP Top 10, authentication flaws, APIs, and manual web testing."
+          },
+          {
+            title: "Internship 2027",
+            state: "future",
+            badge: "target",
+            note: "Applying security tooling and pentesting skills in a 2027 cybersecurity internship."
+          }
+        ]
+      },
+      certifications: [
+        { name: "TryHackMe Pre Security", marker: "[verify]" },
+        { name: "[Certification placeholder]", marker: "[verify]" }
+      ],
+      links: {
+        github: { label: "GitHub", handle: "nk_vibes27 [verify]", url: "https://github.com/nk_vibes27" },
+        linkedin: { label: "LinkedIn", handle: "[LinkedIn placeholder]", url: "#contact" },
+        email: { label: "Email", handle: "[email placeholder]", url: "mailto:your-email@example.com" }
+      }
+    };
+
+    /* =========================================================================
+       2. STATE & PREFERENCES (localStorage + reduced motion)
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      theme: "nk_portfolio_theme",
+      mode: "nk_portfolio_mode"
+    };
+
+    const prefersReducedMotion = () =>
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function getSavedTheme() {
+      try {
+        const t = localStorage.getItem(STORAGE_KEYS.theme);
+        return t === "light" || t === "dark" ? t : "dark";
+      } catch {
+        return "dark";
+      }
+    }
+
+    function getSavedMode() {
+      try {
+        const m = localStorage.getItem(STORAGE_KEYS.mode);
+        return m === "classic" || m === "terminal" ? m : "terminal";
+      } catch {
+        return "terminal";
+      }
+    }
+
+    function applyThemeImmediate(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      document.getElementById("theme-label").textContent = next === "dark" ? "Dark" : "Light";
+      try { localStorage.setItem(STORAGE_KEYS.theme, next); } catch {}
+    }
+
+    function setTheme(theme, origin) {
+      const next = theme === "light" ? "light" : "dark";
+      const current = document.documentElement.getAttribute("data-theme");
+      if (current === next && origin) return;
+
+      if (!origin || prefersReducedMotion()) {
+        applyThemeImmediate(next);
+        return;
+      }
+
+      const cx = origin.x;
+      const cy = origin.y;
+
+      if (typeof document.startViewTransition === "function") {
+        const endRadius = Math.ceil(
+          Math.hypot(
+            Math.max(cx, window.innerWidth - cx),
+            Math.max(cy, window.innerHeight - cy)
+          )
+        );
+        const transition = document.startViewTransition(() => {
+          applyThemeImmediate(next);
+        });
+        transition.ready.then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${cx}px ${cy}px)`,
+                `circle(${endRadius}px at ${cx}px ${cy}px)`
+              ]
+            },
+            {
+              duration: 520,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)"
+            }
+          );
+        }).catch(() => {});
+        return;
+      }
+
+      document.documentElement.classList.add("theme-crossfade");
+      applyThemeImmediate(next);
+      setTimeout(() => document.documentElement.classList.remove("theme-crossfade"), 420);
+    }
+
+    let modeSwitchTimer = null;
+    let curtainTimer = null;
+    let modeMorphTimer = null;
+
+    function updateModeLiquidThumb(animateMorph = false) {
+      const group = document.getElementById("mode-toggle");
+      const thumb = document.getElementById("mode-liquid-thumb");
+      const drop = document.getElementById("mode-liquid-drop");
+      const isClassic = document.documentElement.getAttribute("data-mode") === "classic";
+      const activeBtn = document.getElementById(isClassic ? "btn-mode-classic" : "btn-mode-terminal");
+      if (!group || !thumb || !drop || !activeBtn) return;
+
+      const groupRect = group.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const x = Math.max(0, Math.round((btnRect.left - groupRect.left - 2) * 10) / 10);
+      const w = Math.round(btnRect.width * 10) / 10;
+
+      thumb.style.width = `${w}px`;
+      thumb.style.transform = `translate3d(${x}px, 0, 0)`;
+      drop.style.transform = `translate3d(${x + w * 0.5 - 7}px, 0, 0)`;
+
+      if (animateMorph && !prefersReducedMotion()) {
+        if (modeMorphTimer) clearTimeout(modeMorphTimer);
+        thumb.classList.remove("is-morphing");
+        drop.classList.remove("is-morphing");
+        void thumb.offsetWidth;
+        thumb.classList.add("is-morphing");
+        drop.classList.add("is-morphing");
+        modeMorphTimer = setTimeout(() => {
+          thumb.classList.remove("is-morphing");
+          drop.classList.remove("is-morphing");
+        }, 580);
+      }
+    }
+
+    function applyModeDom(next) {
+      const termView = document.getElementById("terminal-view");
+      const classicView = document.getElementById("classic-view");
+      const footer = document.getElementById("site-footer");
+
+      document.documentElement.setAttribute("data-mode", next);
+      document.getElementById("btn-mode-terminal").setAttribute("aria-pressed", String(next === "terminal"));
+      document.getElementById("btn-mode-classic").setAttribute("aria-pressed", String(next === "classic"));
+      try { localStorage.setItem(STORAGE_KEYS.mode, next); } catch {}
+
+      if (next === "terminal") {
+        classicView.classList.add("view-hidden");
+        footer.classList.add("view-hidden");
+        termView.classList.remove("view-hidden", "view-exiting");
+        document.documentElement.style.setProperty("--scroll-progress", "0");
+        document.documentElement.style.setProperty("--scroll-skew", "0deg");
+        document.documentElement.style.setProperty("--scroll-lag", "0px");
+      } else {
+        termView.classList.add("view-hidden");
+        classicView.classList.remove("view-hidden", "view-exiting");
+        footer.classList.remove("view-hidden", "view-exiting");
+      }
+    }
+
+    function setMode(mode, opts = {}) {
+      const next = mode === "classic" ? "classic" : "terminal";
+      const current = document.documentElement.getAttribute("data-mode");
+      const termView = document.getElementById("terminal-view");
+      const classicView = document.getElementById("classic-view");
+      const footer = document.getElementById("site-footer");
+      const curtain = document.getElementById("liquid-mode-curtain");
+
+      if (opts.instant || current === next || prefersReducedMotion()) {
+        applyModeDom(next);
+        requestAnimationFrame(() => updateModeLiquidThumb(false));
+        if (next === "terminal") {
+          setTimeout(() => document.getElementById("terminal-input").focus(), 40);
+        } else {
+          closeMobileDrawer();
+          updatePacketPosition();
+          requestAnimationFrame(() => updateNavPill());
+        }
+        if (typeof opts.onAfterSwitch === "function") opts.onAfterSwitch();
+        return;
+      }
+
+      if (modeSwitchTimer) clearTimeout(modeSwitchTimer);
+      if (curtainTimer) clearTimeout(curtainTimer);
+
+      // Update toggle thumb immediately for tactile liquid stretch
+      document.documentElement.setAttribute("data-mode", next);
+      document.getElementById("btn-mode-terminal").setAttribute("aria-pressed", String(next === "terminal"));
+      document.getElementById("btn-mode-classic").setAttribute("aria-pressed", String(next === "classic"));
+      updateModeLiquidThumb(true);
+
+      // Trigger organic SVG liquid wave curtain
+      if (curtain) {
+        curtain.setAttribute("data-phase", "idle");
+        void curtain.offsetWidth;
+        curtain.setAttribute("data-phase", next === "classic" ? "to-classic" : "to-terminal");
+        curtainTimer = setTimeout(() => curtain.setAttribute("data-phase", "idle"), 720);
+      }
+
+      const outgoing = current === "terminal" ? [termView] : [classicView, footer];
+      const incoming = next === "terminal" ? [termView] : [classicView, footer];
+
+      outgoing.forEach(el => {
+        el.classList.remove("view-entering");
+        el.classList.add("view-exiting");
+      });
+
+      modeSwitchTimer = setTimeout(() => {
+        outgoing.forEach(el => el.classList.remove("view-exiting"));
+        applyModeDom(next);
+
+        incoming.forEach(el => {
+          el.classList.remove("view-entering");
+          void el.offsetWidth;
+          el.classList.add("view-entering");
+        });
+
+        if (next === "terminal") {
+          const children = termView.children;
+          Array.from(children).forEach((child, idx) => {
+            child.style.setProperty("--stagger", String(idx));
+            child.classList.remove("view-stagger");
+            void child.offsetWidth;
+            child.classList.add("view-stagger");
+          });
+          setTimeout(() => document.getElementById("terminal-input").focus(), 80);
+        } else {
+          closeMobileDrawer();
+          updatePacketPosition();
+          requestAnimationFrame(() => updateNavPill());
+        }
+
+        if (typeof opts.onAfterSwitch === "function") opts.onAfterSwitch();
+      }, 270);
+    }
+
+    /* =========================================================================
+       3. RENDER CLASSIC MODE FROM DATA
+       ========================================================================= */
+    function renderPortfolioFromData() {
+      document.getElementById("nav-brand-name").textContent = DATA.name;
+      document.getElementById("terminal-status-badge").textContent =
+        `status: ${DATA.statusCard.status} | focus: ${DATA.statusCard.focus}`;
+
+      // Hero
+      document.getElementById("hero-eyebrow").textContent = DATA.education.institution.toUpperCase();
+      document.getElementById("hero-name").textContent = DATA.name;
+      document.getElementById("hero-name").dataset.text = DATA.name;
+      document.getElementById("hero-tagline").textContent = DATA.tagline;
+      document.getElementById("hero-monogram").textContent = DATA.monogram;
+
+      const photoEl = document.getElementById("hero-photo");
+      const fallbackEl = document.getElementById("hero-photo-fallback");
+      photoEl.alt = `${DATA.name} portrait`;
+      photoEl.onerror = () => {
+        photoEl.style.display = "none";
+        fallbackEl.classList.add("visible");
+      };
+      photoEl.src = DATA.profilePhoto;
+
+      document.getElementById("status-card").innerHTML = `
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span><strong>status:</strong> ${escapeHtml(DATA.statusCard.status)}</span>
+        <span aria-hidden="true">|</span>
+        <span><strong>focus:</strong> ${escapeHtml(DATA.statusCard.focus)}</span>
+        <span aria-hidden="true">|</span>
+        <span><strong>next:</strong> ${escapeHtml(DATA.statusCard.next)}</span>
+      `;
+
+      // About
+      document.getElementById("about-summary").textContent = DATA.about.summary;
+      document.getElementById("about-goal").textContent = DATA.about.goal;
+
+      const linksMarkup = Object.values(DATA.links).map(link => `
+        <li>
+          <span class="term-muted">${escapeHtml(link.label)}:</span>
+          <a href="${escapeAttr(link.url)}" ${link.url.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+            ${escapeHtml(link.handle)}
+          </a>
+        </li>
+      `).join("");
+      document.getElementById("about-links").innerHTML = linksMarkup;
+      document.getElementById("contact-links").innerHTML = linksMarkup;
+
+      // Education
+      document.getElementById("education-card").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:16px;">
+          <div>
+            <h3 style="font-family:var(--font-display);font-size:1.5rem;margin:0 0 4px;">${escapeHtml(DATA.education.degree)}</h3>
+            <p class="term-accent" style="margin:0;">${escapeHtml(DATA.education.institution)}</p>
+          </div>
+          <div style="text-align:right;">
+            <div><strong>CGPA:</strong> ${escapeHtml(DATA.education.cgpa)}</div>
+            <div class="term-muted" style="font-size:0.86rem;">Expected: ${escapeHtml(DATA.education.expectedGraduation)}</div>
+          </div>
+        </div>
+        <div>
+          <div class="term-muted" style="font-size:0.84rem;margin-bottom:8px;">Relevant Coursework:</div>
+          <ul class="tag-list">
+            ${DATA.education.coursework.map(c => `<li class="tag">${escapeHtml(c)}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+
+      // Skills
+      document.getElementById("skills-grid").innerHTML = DATA.skills.map(group => `
+        <div class="card">
+          <h3 style="font-family:var(--font-display);margin:0 0 14px;">${escapeHtml(group.group)}</h3>
+          <ul class="tag-list">
+            ${group.items.map(item => `<li class="tag tag-accent">${escapeHtml(item)}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+
+      // Projects
+      document.getElementById("projects-grid").innerHTML = DATA.projects.map(proj => `
+        <article class="card project-card">
+          <div>
+            <h3 class="project-title">${escapeHtml(proj.name)}</h3>
+            <p class="project-desc">${escapeHtml(proj.summary)}</p>
+            <ul class="tag-list">
+              ${proj.tags.map(t => `<li class="tag">${escapeHtml(t)}</li>`).join("")}
+            </ul>
+          </div>
+          <div>
+            <div class="project-actions">
+              <span class="term-muted" style="font-size:0.78rem;">${escapeHtml(proj.github)}</span>
+              <button type="button" class="btn-secondary project-details-btn" data-project-id="${escapeAttr(proj.id)}" aria-expanded="false" style="padding:6px 12px;font-size:0.8rem;">
+                Details
+              </button>
+            </div>
+            <div class="project-details-wrap" id="details-${escapeAttr(proj.id)}">
+              <div class="project-details-inner">
+                <div class="project-details-panel">
+                  <strong>What I learned:</strong> ${escapeHtml(proj.learned)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      // Project details toggle
+      document.querySelectorAll(".project-details-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const panel = document.getElementById(`details-${btn.dataset.projectId}`);
+          const isOpen = panel.classList.toggle("open");
+          btn.setAttribute("aria-expanded", String(isOpen));
+          const labelEl = btn.querySelector(".liquid-label") || btn;
+          labelEl.textContent = isOpen ? "Hide Details" : "Details";
+        });
+      });
+
+      // Learning: Packet Journey
+      document.getElementById("roadmap-nodes").innerHTML = DATA.learning.packetJourney.map((node, idx) => `
+        <div class="roadmap-node" data-state="${escapeAttr(node.state)}">
+          <span class="roadmap-marker" aria-hidden="true"></span>
+          <div class="roadmap-card card" style="padding:0;overflow:hidden;">
+            <button type="button" class="roadmap-btn" aria-expanded="${idx === 2 ? "true" : "false"}">
+              <span><strong>${escapeHtml(node.title)}</strong></span>
+              <span class="tag ${node.state !== "future" ? "tag-accent" : ""}">${escapeHtml(node.badge)}</span>
+            </button>
+            <div class="roadmap-note-wrap">
+              <div class="roadmap-note-inner">
+                <div class="roadmap-note">${escapeHtml(node.note)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      // Expand current node by default
+      const roadmapNodes = document.querySelectorAll(".roadmap-node");
+      roadmapNodes.forEach((el, i) => {
+        if (i === 2) el.classList.add("expanded");
+        const btn = el.querySelector(".roadmap-btn");
+        btn.addEventListener("click", () => {
+          const expanded = el.classList.toggle("expanded");
+          btn.setAttribute("aria-expanded", String(expanded));
+          setTimeout(updatePacketPosition, 260);
+        });
+      });
+
+      // TryHackMe & Certs
+      document.getElementById("thm-list").innerHTML = DATA.learning.tryHackMe.map(item => `
+        <li style="display:flex;justify-content:space-between;gap:8px;">
+          <span>${escapeHtml(item.name)}</span>
+          <span class="tag ${item.status === "done" || item.status === "finishing" ? "tag-accent" : ""}">${escapeHtml(item.status)}</span>
+        </li>
+      `).join("");
+
+      document.getElementById("certs-list").innerHTML = DATA.certifications.map(cert => `
+        <li style="display:flex;justify-content:space-between;gap:8px;">
+          <span>${escapeHtml(cert.name)}</span>
+          <span class="term-muted">${escapeHtml(cert.marker)}</span>
+        </li>
+      `).join("");
+
+      // Footer
+      document.getElementById("site-footer").textContent =
+        `${DATA.name} — ${DATA.tagline}`;
+    }
+
+    /* =========================================================================
+       4. ROTATING TYPED ROLES (Classic Hero)
+       ========================================================================= */
+    function initRoleTyper() {
+      const el = document.getElementById("hero-role");
+      const roles = DATA.roles;
+      if (prefersReducedMotion()) {
+        el.textContent = roles.join(" · ");
+        return;
+      }
+
+      let roleIdx = 0;
+      let charIdx = 0;
+      let deleting = false;
+
+      function tick() {
+        const current = roles[roleIdx];
+        if (!deleting) {
+          charIdx++;
+          el.textContent = current.slice(0, charIdx);
+          if (charIdx === current.length) {
+            deleting = true;
+            setTimeout(tick, 1700);
+            return;
+          }
+          setTimeout(tick, 55);
+        } else {
+          charIdx--;
+          el.textContent = current.slice(0, charIdx);
+          if (charIdx === 0) {
+            deleting = false;
+            roleIdx = (roleIdx + 1) % roles.length;
+            setTimeout(tick, 300);
+            return;
+          }
+          setTimeout(tick, 32);
+        }
+      }
+      tick();
+    }
+
+    /* =========================================================================
+       5. INTERACTIVE TERMINAL ENGINE
+       ========================================================================= */
+    const TERMINAL_FILES = [
+      "about.txt",
+      "education.txt",
+      "skills.txt",
+      "projects.txt",
+      "learning.txt",
+      "certs.txt",
+      "links.txt"
+    ];
+
+    const BASE_COMMANDS = [
+      "help", "whoami", "about", "education", "skills", "projects",
+      "project", "learning", "certs", "contact", "links", "theme",
+      "mode", "clear", "history", "ls", "cat", "goto", "sudo", "hack"
+    ];
+
+    const QUICK_CHIPS = [
+      "help", "whoami", "about", "education", "skills",
+      "projects", "learning", "certs", "links", "contact", "hack"
+    ];
+
+    const cmdHistory = [];
+    let historyCursor = -1;
+
+    function initTerminal() {
+      const output = document.getElementById("terminal-output");
+      const form = document.getElementById("terminal-form");
+      const input = document.getElementById("terminal-input");
+      const chipsContainer = document.getElementById("command-chips");
+
+      // Render quick-run chips
+      chipsContainer.innerHTML = QUICK_CHIPS.map(cmd =>
+        `<button type="button" class="cmd-chip" data-cmd="${escapeAttr(cmd)}">${escapeHtml(cmd)}</button>`
+      ).join("");
+
+      chipsContainer.querySelectorAll(".cmd-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          runCommand(chip.dataset.cmd);
+          input.focus();
+        });
+      });
+
+      // Focus input when clicking inside terminal
+      document.getElementById("terminal-window").addEventListener("click", () => {
+        if (window.getSelection().toString().length === 0) {
+          input.focus();
+        }
+      });
+
+      // Boot sequence
+      bootTerminal(output);
+
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        const raw = input.value.trim();
+        if (!raw) return;
+        cmdHistory.push(raw);
+        historyCursor = cmdHistory.length;
+        input.value = "";
+        runCommand(raw);
+      });
+
+      input.addEventListener("keydown", e => {
+        // History Up/Down
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (historyCursor > 0) {
+            historyCursor--;
+            input.value = cmdHistory[historyCursor];
+          }
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (historyCursor < cmdHistory.length - 1) {
+            historyCursor++;
+            input.value = cmdHistory[historyCursor];
+          } else {
+            historyCursor = cmdHistory.length;
+            input.value = "";
+          }
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          handleAutocomplete(input);
+        }
+      });
+    }
+
+    function printLine(text, className = "") {
+      const output = document.getElementById("terminal-output");
+      const p = document.createElement("p");
+      p.className = `term-line ${className}`.trim();
+      p.textContent = text;
+      output.appendChild(p);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function printBlock(htmlString) {
+      const output = document.getElementById("terminal-output");
+      const div = document.createElement("div");
+      div.className = "term-line";
+      div.innerHTML = htmlString;
+      output.appendChild(div);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function bootTerminal(output) {
+      output.innerHTML = "";
+      const bootLines = [
+        "[BOOT] Initializing nk-sec kernel...",
+        "[OK]   Loading DATA module...",
+        "[OK]   Mounting /home/nk/portfolio..."
+      ];
+
+      if (prefersReducedMotion()) {
+        bootLines.forEach(l => printLine(l, "term-muted"));
+        showWelcomeBanner();
+        return;
+      }
+
+      bootLines.forEach((line, i) => {
+        setTimeout(() => {
+          printLine(line, "term-muted");
+          if (i === bootLines.length - 1) {
+            setTimeout(showWelcomeBanner, 180);
+          }
+        }, i * 160);
+      });
+    }
+
+    function showWelcomeBanner() {
+      printBlock(`
+        <div class="term-banner">
+          <div class="term-accent">${escapeHtml(DATA.name)} — ${escapeHtml(DATA.tagline)}</div>
+          <div class="term-muted">Type <span class="term-accent">help</span> to list commands, or click "Skip to classic view".</div>
+        </div>
+      `);
+    }
+
+    function handleAutocomplete(input) {
+      const val = input.value;
+      const parts = val.split(/\s+/);
+      if (parts.length === 1) {
+        const match = BASE_COMMANDS.find(c => c.startsWith(parts[0].toLowerCase()));
+        if (match) input.value = match + (["project", "cat", "goto", "theme", "mode"].includes(match) ? " " : "");
+      } else if (parts.length === 2) {
+        const cmd = parts[0].toLowerCase();
+        const arg = parts[1].toLowerCase();
+        let pool = [];
+        if (cmd === "cat") pool = TERMINAL_FILES;
+        else if (cmd === "project") pool = DATA.projects.map(p => p.id);
+        else if (cmd === "goto") pool = ["home", "about", "education", "skills", "projects", "learning", "contact"];
+        else if (cmd === "theme") pool = ["dark", "light"];
+        else if (cmd === "mode") pool = ["classic", "terminal"];
+        const match = pool.find(item => item.startsWith(arg));
+        if (match) input.value = `${cmd} ${match}`;
+      }
+    }
+
+    function runCommand(raw) {
+      printBlock(`<span class="term-prompt">nk@portfolio:~$</span> <span>${escapeHtml(raw)}</span>`);
+      const parts = raw.trim().split(/\s+/);
+      const cmd = parts[0].toLowerCase();
+      const arg = parts.slice(1).join(" ").trim();
+
+      switch (cmd) {
+        case "help":
+          printLine("Available commands:", "term-accent");
+          printLine("  whoami            — short identity & focus");
+          printLine("  about             — background & goal");
+          printLine("  education         — degree, CGPA & coursework");
+          printLine("  skills            — grouped technical skills");
+          printLine("  projects          — list projects");
+          printLine("  project <name>    — details for a project (e.g. project netra-mail)");
+          printLine("  learning          — TryHackMe roadmap & 2027 goal");
+          printLine("  certs             — certifications list");
+          printLine("  links             — GitHub, LinkedIn, Email");
+          printLine("  contact           — open the contact form");
+          printLine("  ls / cat <file>   — inspect virtual files (e.g. cat about.txt)");
+          printLine("  goto <section>    — jump to a section in classic view");
+          printLine("  theme dark|light  — switch color theme");
+          printLine("  mode classic      — switch to classic scrolling view");
+          printLine("  history / clear   — command history or clear screen");
+          break;
+
+        case "whoami":
+          printLine(`${DATA.name} — ${DATA.tagline}`, "term-accent");
+          printLine(`Roles: ${DATA.roles.join(" | ")}`);
+          printLine(`Status: ${DATA.statusCard.status} | Focus: ${DATA.statusCard.focus} | Next: ${DATA.statusCard.next}`, "term-muted");
+          break;
+
+        case "about":
+          printLine(DATA.about.summary);
+          printLine(DATA.about.goal, "term-accent");
+          break;
+
+        case "education":
+          printLine(`${DATA.education.degree} — ${DATA.education.institution}`, "term-accent");
+          printLine(`CGPA: ${DATA.education.cgpa} | Expected Graduation: ${DATA.education.expectedGraduation}`);
+          printLine(`Coursework: ${DATA.education.coursework.join(", ")}`, "term-muted");
+          break;
+
+        case "skills":
+          DATA.skills.forEach(g => {
+            printLine(`${g.group}: ${g.items.join(", ")}`);
+          });
+          break;
+
+        case "projects":
+          DATA.projects.forEach(p => {
+            printLine(`• ${p.name} (${p.id}) — ${p.summary}`, "term-accent");
+            printLine(`  Tags: ${p.tags.join(", ")} | ${p.github}`, "term-muted");
+          });
+          printLine("Tip: run 'project <name>' for details.", "term-muted");
+          break;
+
+        case "project": {
+          if (!arg) {
+            printLine("Usage: project <name> (e.g. project netra-mail)", "term-error");
+            break;
+          }
+          const q = arg.toLowerCase();
+          const proj = DATA.projects.find(p =>
+            p.id.toLowerCase() === q || p.name.toLowerCase().includes(q)
+          );
+          if (!proj) {
+            printLine(`Project '${arg}' not found. Try 'projects' to see available IDs.`, "term-error");
+            break;
+          }
+          printLine(proj.name, "term-accent");
+          printLine(`Summary: ${proj.summary}`);
+          printLine(`Tech: ${proj.tags.join(", ")}`);
+          printLine(`Repo: ${proj.github}`, "term-muted");
+          printLine(`What I learned: ${proj.learned}`);
+          break;
+        }
+
+        case "learning":
+          printLine(`Goal: ${DATA.learning.goal}`, "term-accent");
+          DATA.learning.tryHackMe.forEach(item => {
+            printLine(`  [${item.status.toUpperCase()}] ${item.name}`);
+          });
+          break;
+
+        case "certs":
+          DATA.certifications.forEach(c => {
+            printLine(`• ${c.name} ${c.marker}`);
+          });
+          break;
+
+        case "links":
+          Object.values(DATA.links).forEach(l => {
+            printLine(`${l.label}: ${l.handle}`);
+          });
+          break;
+
+        case "ls":
+          printLine(TERMINAL_FILES.join("   "), "term-accent");
+          break;
+
+        case "cat": {
+          const f = arg.toLowerCase();
+          if (f === "about.txt") runCommand("about");
+          else if (f === "education.txt") runCommand("education");
+          else if (f === "skills.txt") runCommand("skills");
+          else if (f === "projects.txt") runCommand("projects");
+          else if (f === "learning.txt") runCommand("learning");
+          else if (f === "certs.txt") runCommand("certs");
+          else if (f === "links.txt") runCommand("links");
+          else printLine(`cat: ${arg || "(missing file)"}: No such file. Try 'ls'.`, "term-error");
+          break;
+        }
+
+        case "theme":
+          if (arg === "dark" || arg === "light") {
+            const btnRect = document.getElementById("btn-theme-toggle").getBoundingClientRect();
+            setTheme(arg, { x: btnRect.left + btnRect.width / 2, y: btnRect.top + btnRect.height / 2 });
+            printLine(`Theme switched to ${arg}.`, "term-success");
+          } else {
+            printLine("Usage: theme dark | theme light", "term-error");
+          }
+          break;
+
+        case "mode":
+          if (arg === "classic") {
+            printLine("Switching to Classic View...", "term-success");
+            setMode("classic");
+          } else if (arg === "terminal") {
+            printLine("Already in Terminal Mode.", "term-muted");
+          } else {
+            printLine("Usage: mode classic", "term-error");
+          }
+          break;
+
+        case "goto": {
+          const target = arg.toLowerCase().replace(/^#/, "");
+          const el = document.getElementById(target);
+          if (!el) {
+            printLine("Valid sections: home, about, education, skills, projects, learning, contact", "term-error");
+            break;
+          }
+          setMode("classic", {
+            onAfterSwitch: () => scrollToSectionWithOffset(el)
+          });
+          break;
+        }
+
+        case "contact":
+          printLine("Opening contact form...", "term-success");
+          setMode("classic", {
+            onAfterSwitch: () => {
+              const contactEl = document.getElementById("contact");
+              scrollToSectionWithOffset(contactEl);
+              setTimeout(() => document.getElementById("contact-name").focus(), 200);
+            }
+          });
+          break;
+
+        case "history":
+          if (cmdHistory.length === 0) {
+            printLine("No command history yet.", "term-muted");
+          } else {
+            cmdHistory.forEach((c, idx) => printLine(`  ${idx + 1}  ${c}`));
+          }
+          break;
+
+        case "clear":
+          document.getElementById("terminal-output").innerHTML = "";
+          break;
+
+        case "sudo":
+          printLine("Nice try. Permission denied.", "term-error");
+          break;
+
+        case "hack":
+          runFakeHackScan();
+          break;
+
+        default:
+          printLine(`${cmd}: command not found, try help`, "term-error");
+      }
+    }
+
+    function runFakeHackScan() {
+      const lines = [
+        "[SCAN] Initializing harmless local port check...",
+        "[INFO] 22/tcp   filtered  ssh",
+        "[INFO] 80/tcp   open      http (portfolio-ui)",
+        "[INFO] 443/tcp  open      https (tls-ready)",
+        "[OK]   No vulnerabilities found. Just a clean student portfolio."
+      ];
+      if (prefersReducedMotion()) {
+        lines.forEach(l => printLine(l, "term-success"));
+        return;
+      }
+      lines.forEach((line, i) => {
+        setTimeout(() => {
+          printLine(line, i === lines.length - 1 ? "term-success" : "term-muted");
+        }, i * 240);
+      });
+    }
+
+    /* =========================================================================
+       6. STARFIELD CANVAS (Dark Mode: <= 200 stars, 2 parallax layers, pause when hidden)
+       ========================================================================= */
+    function initStarfield() {
+      const canvas = document.getElementById("starfield");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const STAR_COUNT = 200; // capped at 200 stars
+      let stars = [];
+      let rafId = null;
+      let width = 0;
+      let height = 0;
+
+      function createStars() {
+        stars = Array.from({ length: STAR_COUNT }, () => {
+          const isYellow = Math.random() < 0.28;
+          const layer = Math.random() < 0.5 ? 1 : 2;
+          return {
+            nx: Math.random(),
+            ny: Math.random(),
+            r: layer === 1 ? Math.random() * 0.9 + 0.55 : Math.random() * 1.4 + 0.85,
+            layer,
+            color: isYellow ? "255, 214, 10" : "255, 255, 255",
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.028 + 0.014,
+            flickerPhase: Math.random() * Math.PI * 2,
+            flickerSpeed: Math.random() * 0.055 + 0.03,
+            baseAlpha: layer === 1 ? 0.42 : 0.62
+          };
+        });
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (stars.length === 0) {
+          createStars();
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        const scrollY = window.scrollY || 0;
+        const reduced = prefersReducedMotion();
+
+        for (const s of stars) {
+          if (!reduced) {
+            s.phase += s.speed;
+            s.flickerPhase += s.flickerSpeed;
+          }
+
+          let intensity = 0.72;
+          if (!reduced) {
+            const slowWave = 0.5 + 0.5 * Math.sin(s.phase);
+            const microFlicker =
+              0.5 +
+              0.32 * Math.sin(s.flickerPhase * 2.3) +
+              0.18 * Math.cos(s.flickerPhase * 4.7 + s.phase * 0.5);
+            intensity = Math.max(0, Math.min(1, slowWave * 0.62 + microFlicker * 0.38));
+          }
+
+          const minAlpha = Math.max(0.24, s.baseAlpha * 0.55);
+          const alpha = reduced
+            ? Math.min(1, s.baseAlpha + 0.25)
+            : Math.min(1, minAlpha + intensity * (1 - minAlpha));
+          const haloScale = reduced ? 5.4 : 4.2 + intensity * 3.8;
+          const glint = !reduced && intensity > 0.68 ? (intensity - 0.68) / 0.32 : 0;
+
+          const parallaxFactor = reduced ? 0 : (s.layer === 1 ? 0.05 : 0.14);
+          const x = s.nx * width;
+          let y = (s.ny * height - scrollY * parallaxFactor) % height;
+          if (y < 0) y += height;
+
+          // Soft pulsing outer glow halo
+          const haloRadius = s.r * haloScale;
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, haloRadius);
+          grad.addColorStop(0, `rgba(${s.color}, ${(alpha * 0.72).toFixed(3)})`);
+          grad.addColorStop(0.35, `rgba(${s.color}, ${(alpha * 0.28).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${s.color}, 0)`);
+          ctx.beginPath();
+          ctx.arc(x, y, haloRadius, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Delicate 4-point shimmer glint on bright flicker peaks
+          if (glint > 0.05 && s.layer === 2) {
+            const arm = s.r * (3.6 + glint * 3.4);
+            ctx.save();
+            ctx.strokeStyle = `rgba(${s.color}, ${(glint * 0.42).toFixed(3)})`;
+            ctx.lineWidth = 0.75;
+            ctx.beginPath();
+            ctx.moveTo(x - arm, y);
+            ctx.lineTo(x + arm, y);
+            ctx.moveTo(x, y - arm);
+            ctx.lineTo(x, y + arm);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Luminous flickering star core
+          ctx.beginPath();
+          ctx.arc(x, y, s.r * (0.88 + alpha * 0.22), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.color}, ${alpha.toFixed(3)})`;
+          ctx.shadowBlur = s.r * (5.5 + alpha * 5.5);
+          ctx.shadowColor = `rgba(${s.color}, ${(alpha * 0.95).toFixed(3)})`;
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+      }
+
+      function loop() {
+        if (!document.hidden && document.documentElement.getAttribute("data-theme") === "dark") {
+          draw();
+        }
+        if (!prefersReducedMotion()) {
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      resize();
+      window.addEventListener("resize", () => {
+        resize();
+        if (prefersReducedMotion()) draw();
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !prefersReducedMotion() && !rafId) {
+          loop();
+        }
+      });
+
+      if (prefersReducedMotion()) {
+        draw();
+      } else {
+        loop();
+      }
+    }
+
+    /* =========================================================================
+       7. DECRYPT HEADINGS, SCROLL REVEALS & PACKET JOURNEY
+       ========================================================================= */
+    function initDecryptHeadings() {
+      const headings = document.querySelectorAll(".decrypt-heading");
+      if (prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+
+      const cipherChars = "!@#$%^&*01ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const springEaseOut = t => 1 - Math.pow(1 - t, 3.2);
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          if (el.dataset.decrypted === "true") return;
+          el.dataset.decrypted = "true";
+
+          const targetText = el.dataset.text || el.textContent;
+          const duration = 520;
+          const start = performance.now();
+          let lastSwap = 0;
+
+          function step(now) {
+            const raw = Math.min(1, (now - start) / duration);
+            const eased = springEaseOut(raw);
+            const resolvedCount = Math.floor(eased * targetText.length);
+
+            if (now - lastSwap >= 28 || raw >= 1) {
+              lastSwap = now;
+              el.textContent = raw >= 1
+                ? targetText
+                : targetText.split("").map((ch, idx) => {
+                    if (ch === " ") return " ";
+                    if (idx < resolvedCount) return ch;
+                    return cipherChars[Math.floor(Math.random() * cipherChars.length)];
+                  }).join("");
+            }
+
+            if (raw < 1) requestAnimationFrame(step);
+          }
+
+          requestAnimationFrame(step);
+          observer.unobserve(el);
+        });
+      }, { threshold: 0.25 });
+
+      headings.forEach(h => observer.observe(h));
+    }
+
+    function initScrollReveals() {
+      const sections = document.querySelectorAll("#classic-view > section");
+      sections.forEach(section => {
+        const revealables = section.querySelectorAll(
+          ".section-eyebrow, .display-heading, .section-heading, .hero-role-line, .hero-tagline, .hero-actions, .status-card, .profile-frame, .card, .packet-roadmap"
+        );
+        revealables.forEach((child, idx) => {
+          child.classList.add("reveal-child");
+          child.style.setProperty("--stagger-index", String(idx));
+        });
+      });
+
+      if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+        sections.forEach(sec => sec.classList.add("reveal-visible"));
+        return;
+      }
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("reveal-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+
+      sections.forEach((sec, idx) => {
+        if (idx === 0) sec.classList.add("reveal-visible");
+        else observer.observe(sec);
+      });
+    }
+
+    function updatePacketPosition() {
+      const roadmap = document.getElementById("packet-roadmap");
+      const dot = document.getElementById("packet-dot");
+      if (!roadmap || !dot) return;
+      const rect = roadmap.getBoundingClientRect();
+      const maxTravel = Math.max(0, roadmap.offsetHeight - 28);
+      const viewportCenter = window.innerHeight * 0.55;
+      const progress = Math.min(1, Math.max(0, (viewportCenter - rect.top) / Math.max(1, rect.height)));
+      dot.style.transform = `translate3d(0, ${Math.round(progress * maxTravel)}px, 0)`;
+    }
+
+    /* =========================================================================
+       8. CLASSIC NAV SCROLLSPY, SLIDING LIQUID PILL & MOBILE MENU
+       ========================================================================= */
+    let hoveredNavLink = null;
+
+    function scrollToSectionWithOffset(el) {
+      if (!el) return;
+      const navHeight = 68;
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navHeight - 8);
+      window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }
+
+    function updateNavPill(targetLink) {
+      const navList = document.getElementById("nav-links");
+      const pill = document.getElementById("nav-liquid-pill");
+      if (!navList || !pill) return;
+
+      const link = targetLink || hoveredNavLink || navList.querySelector("a.active") || navList.querySelector("a");
+      if (!link) return;
+
+      const listRect = navList.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      if (linkRect.width === 0) return;
+
+      pill.style.left = `${Math.round((linkRect.left - listRect.left) * 10) / 10}px`;
+      pill.style.width = `${Math.round(linkRect.width * 10) / 10}px`;
+      pill.style.height = `${Math.round(linkRect.height * 10) / 10}px`;
+      pill.style.top = `${Math.round((linkRect.top - listRect.top) * 10) / 10}px`;
+      pill.classList.add("visible");
+    }
+
+    function closeMobileDrawer() {
+      const drawer = document.getElementById("mobile-drawer");
+      const btn = document.getElementById("btn-hamburger");
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+      btn.setAttribute("aria-expanded", "false");
+    }
+
+    function initNavigation() {
+      const hamburger = document.getElementById("btn-hamburger");
+      const drawer = document.getElementById("mobile-drawer");
+      const navList = document.getElementById("nav-links");
+
+      hamburger.addEventListener("click", () => {
+        const isOpen = drawer.classList.toggle("open");
+        drawer.setAttribute("aria-hidden", String(!isOpen));
+        hamburger.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.querySelectorAll(".nav-links a, .mobile-drawer a, #nav-brand-link, .hero-actions a[href^='#']").forEach(a => {
+        a.addEventListener("click", e => {
+          const href = a.getAttribute("href");
+          if (!href || !href.startsWith("#")) return;
+          const targetEl = document.getElementById(href.slice(1));
+          if (!targetEl) return;
+          e.preventDefault();
+          closeMobileDrawer();
+          if (document.documentElement.getAttribute("data-mode") !== "classic") {
+            setMode("classic", { onAfterSwitch: () => scrollToSectionWithOffset(targetEl) });
+          } else {
+            scrollToSectionWithOffset(targetEl);
+          }
+        });
+      });
+
+      if (navList) {
+        navList.querySelectorAll("a").forEach(link => {
+          link.addEventListener("mouseenter", () => {
+            hoveredNavLink = link;
+            updateNavPill(link);
+          });
+          link.addEventListener("focus", () => {
+            hoveredNavLink = link;
+            updateNavPill(link);
+          });
+        });
+
+        navList.addEventListener("mouseleave", () => {
+          hoveredNavLink = null;
+          updateNavPill();
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        updateNavPill();
+        updateModeLiquidThumb(false);
+      });
+
+      // High-liquidity damped scroll inertia + scrollspy + header liquid filament
+      const sections = ["home", "about", "education", "skills", "projects", "learning", "contact"];
+      let lastScrollY = window.scrollY;
+      let scrollVelocity = 0;
+      let scrollRafId = null;
+
+      const tickLiquidScroll = () => {
+        const root = document.documentElement;
+        const scrollY = window.scrollY;
+        const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+        const rawDelta = Math.max(-180, Math.min(180, scrollY - lastScrollY));
+        lastScrollY = scrollY;
+
+        scrollVelocity += (rawDelta - scrollVelocity) * 0.14;
+        if (Math.abs(scrollVelocity) < 0.04) scrollVelocity = 0;
+
+        const progress = maxScroll <= 0 ? 0 : Math.max(0, Math.min(1, scrollY / maxScroll));
+        root.style.setProperty("--scroll-progress", progress.toFixed(4));
+
+        if (!prefersReducedMotion() && root.getAttribute("data-mode") === "classic") {
+          const skewDeg = Math.max(-1.85, Math.min(1.85, scrollVelocity * 0.022));
+          const lagPx = Math.max(-12, Math.min(12, scrollVelocity * 0.14));
+          const dropScale = Math.min(1.45, 0.72 + Math.abs(scrollVelocity) * 0.015);
+          root.style.setProperty("--scroll-skew", `${skewDeg.toFixed(3)}deg`);
+          root.style.setProperty("--scroll-lag", `${lagPx.toFixed(2)}px`);
+          root.style.setProperty("--scroll-drop-scale", dropScale.toFixed(2));
+        } else {
+          root.style.setProperty("--scroll-skew", "0deg");
+          root.style.setProperty("--scroll-lag", "0px");
+        }
+
+        if (scrollVelocity !== 0 && !prefersReducedMotion()) {
+          scrollRafId = requestAnimationFrame(tickLiquidScroll);
+        } else {
+          scrollRafId = null;
+        }
+      };
+
+      const updateActiveOnScroll = () => {
+        if (document.documentElement.getAttribute("data-mode") !== "classic") return;
+        updatePacketPosition();
+        if (scrollRafId === null) {
+          scrollRafId = requestAnimationFrame(tickLiquidScroll);
+        }
+
+        const scrollPos = window.scrollY + 130;
+        let current = "home";
+        for (const id of sections) {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= scrollPos) current = id;
+        }
+        document.querySelectorAll(".nav-links a, .mobile-drawer a").forEach(link => {
+          link.classList.toggle("active", link.dataset.section === current);
+        });
+        if (!hoveredNavLink) updateNavPill();
+      };
+
+      window.addEventListener("scroll", updateActiveOnScroll, { passive: true });
+      updateActiveOnScroll();
+      requestAnimationFrame(() => updateModeLiquidThumb(false));
+    }
+
+    /* =========================================================================
+       9. LIQUID BUTTON ENGINE (Gooey Hover Fill + Magnetic Pull + Click/Tap Ripple)
+       ========================================================================= */
+    function enhanceLiquidButtons() {
+      const selector = [
+        ".theme-btn",
+        ".nav-hamburger",
+        ".skip-classic-btn",
+        ".cmd-chip",
+        ".btn-primary",
+        ".btn-secondary",
+        ".project-details-btn",
+        ".roadmap-btn",
+        "#contact-submit"
+      ].join(", ");
+
+      const primarySelector = ".btn-primary, .skip-classic-btn, #contact-submit";
+
+      document.querySelectorAll(selector).forEach(el => {
+        if (el.dataset.liquidReady === "true") return;
+        el.dataset.liquidReady = "true";
+        el.classList.add("liquid-btn");
+
+        const isPrimary = el.matches(primarySelector);
+        if (isPrimary) el.classList.add("is-primary");
+
+        // Wrap existing children inside .liquid-label so SVG gooey filter never affects text
+        const label = document.createElement("span");
+        label.className = "liquid-label";
+        while (el.firstChild) {
+          label.appendChild(el.firstChild);
+        }
+
+        const fillLayer = document.createElement("span");
+        fillLayer.className = "liquid-fill-layer";
+        fillLayer.setAttribute("aria-hidden", "true");
+        const blob = document.createElement("span");
+        blob.className = "liquid-blob";
+        fillLayer.appendChild(blob);
+
+        const rippleLayer = document.createElement("span");
+        rippleLayer.className = "liquid-ripple-layer";
+        rippleLayer.setAttribute("aria-hidden", "true");
+
+        el.appendChild(fillLayer);
+        el.appendChild(rippleLayer);
+        el.appendChild(label);
+
+        const setPointerPos = e => {
+          const rect = el.getBoundingClientRect();
+          const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+          const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+          el.style.setProperty("--x", `${x}px`);
+          el.style.setProperty("--y", `${y}px`);
+          return { x, y, rect };
+        };
+
+        el.addEventListener("pointerenter", e => {
+          if (prefersReducedMotion() || e.pointerType !== "mouse") return;
+          setPointerPos(e);
+        });
+
+        el.addEventListener("pointermove", e => {
+          if (prefersReducedMotion() || e.pointerType !== "mouse") return;
+          const { rect } = setPointerPos(e);
+          if (isPrimary && el.dataset.state !== "loading") {
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / Math.max(1, rect.width / 2)));
+            const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / Math.max(1, rect.height / 2)));
+            el.style.setProperty("--mag-x", `${(nx * 8).toFixed(2)}px`);
+            el.style.setProperty("--mag-y", `${(ny * 8).toFixed(2)}px`);
+          }
+        });
+
+        el.addEventListener("pointerleave", e => {
+          if (!prefersReducedMotion() && e.pointerType === "mouse") {
+            setPointerPos(e);
+          }
+          el.style.setProperty("--mag-x", "0px");
+          el.style.setProperty("--mag-y", "0px");
+        });
+
+        el.addEventListener("pointerdown", e => {
+          if (prefersReducedMotion()) return;
+          const { x, y } = setPointerPos(e);
+          const ripple = document.createElement("span");
+          ripple.className = "liquid-ripple";
+          ripple.style.setProperty("--rx", `${x}px`);
+          ripple.style.setProperty("--ry", `${y}px`);
+          rippleLayer.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 600);
+        });
+      });
+    }
+
+    /* =========================================================================
+       10. CONTACT FORM (Validation, Honeypot, Morphing Button States, Mailto Fallback)
+       ========================================================================= */
+    function initContactForm() {
+      const form = document.getElementById("contact-form");
+      const submitBtn = document.getElementById("contact-submit");
+      const statusEl = document.getElementById("contact-status");
+      let resetTimer = null;
+
+      function getSubmitLabel() {
+        return submitBtn.querySelector(".liquid-label") || submitBtn;
+      }
+
+      function setSubmitState(state) {
+        if (resetTimer) {
+          clearTimeout(resetTimer);
+          resetTimer = null;
+        }
+        submitBtn.dataset.state = state;
+        const label = getSubmitLabel();
+
+        if (state === "loading") {
+          submitBtn.disabled = true;
+          label.innerHTML = '<span class="submit-spinner" aria-hidden="true"></span>';
+        } else if (state === "success") {
+          submitBtn.disabled = false;
+          label.innerHTML = '<span>✓ Sent</span>';
+          resetTimer = setTimeout(() => setSubmitState("idle"), 1900);
+        } else if (state === "error") {
+          submitBtn.disabled = false;
+          label.textContent = "Send Message";
+          // Re-trigger shake cleanly
+          submitBtn.dataset.state = "";
+          void submitBtn.offsetWidth;
+          submitBtn.dataset.state = "error";
+          resetTimer = setTimeout(() => { submitBtn.dataset.state = "idle"; }, 500);
+        } else {
+          submitBtn.disabled = false;
+          label.textContent = "Send Message";
+        }
+      }
+
+      function showStatus(msg, type, html = false) {
+        statusEl.className = `form-status visible ${type}`;
+        if (html) statusEl.innerHTML = msg;
+        else statusEl.textContent = msg;
+      }
+
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (submitBtn.dataset.state === "loading") return;
+
+        // Honeypot spam check
+        if (document.getElementById("hp-website").value.trim() !== "") {
+          showStatus("Message received.", "success");
+          setSubmitState("success");
+          form.reset();
+          return;
+        }
+
+        const name = document.getElementById("contact-name").value.trim();
+        const email = document.getElementById("contact-email").value.trim();
+        const phone = document.getElementById("contact-phone").value.trim();
+        const message = document.getElementById("contact-message").value.trim();
+
+        if (!name || !email || !message) {
+          showStatus("Please fill in your name, email, and message.", "error");
+          setSubmitState("error");
+          return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showStatus("Please enter a valid email address.", "error");
+          setSubmitState("error");
+          return;
+        }
+
+        // Mailto fallback if FORM_ENDPOINT is still placeholder
+        if (FORM_ENDPOINT === "YOUR_GOOGLE_APPS_SCRIPT_URL") {
+          const subject = encodeURIComponent(`Portfolio Contact from ${name}`);
+          const body = encodeURIComponent(
+            `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "N/A"}\n\n${message}`
+          );
+          const mailtoUrl = `${DATA.links.email.url}?subject=${subject}&body=${body}`;
+
+          if (prefersReducedMotion()) {
+            setSubmitState("success");
+            showStatus(
+              `Form endpoint is not configured yet. <a href="${escapeAttr(mailtoUrl)}">Click here to send via your email app (mailto)</a>.`,
+              "info",
+              true
+            );
+            return;
+          }
+
+          setSubmitState("loading");
+          setTimeout(() => {
+            setSubmitState("success");
+            showStatus(
+              `Form endpoint is not configured yet. <a href="${escapeAttr(mailtoUrl)}">Click here to send via your email app (mailto)</a>.`,
+              "info",
+              true
+            );
+          }, 480);
+          return;
+        }
+
+        setSubmitState("loading");
+
+        try {
+          const res = await fetch(FORM_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, phone, message })
+          });
+
+          if (!res.ok) throw new Error("Request failed");
+          setSubmitState("success");
+          showStatus("Message sent successfully. Thank you for reaching out!", "success");
+          form.reset();
+        } catch {
+          setSubmitState("error");
+          showStatus("Could not send right now. Please try again or use the direct email link.", "error");
+        }
+      });
+    }
+
+    /* =========================================================================
+       11. UTILITIES & BOOTSTRAP
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setTheme(getSavedTheme());
+      setMode(getSavedMode(), { instant: true });
+
+      renderPortfolioFromData();
+      initRoleTyper();
+      initTerminal();
+      initStarfield();
+      initScrollReveals();
+      initDecryptHeadings();
+      initNavigation();
+      initContactForm();
+      enhanceLiquidButtons();
+
+      document.getElementById("btn-mode-terminal").addEventListener("click", () => setMode("terminal"));
+      document.getElementById("btn-mode-classic").addEventListener("click", () => setMode("classic"));
+      document.getElementById("btn-skip-classic").addEventListener("click", () => setMode("classic"));
+      document.getElementById("btn-open-terminal").addEventListener("click", () => setMode("terminal"));
+
+      document.getElementById("btn-theme-toggle").addEventListener("click", e => {
+        const current = document.documentElement.getAttribute("data-theme");
+        const rect = e.currentTarget.getBoundingClientRect();
+        setTheme(current === "dark" ? "light" : "dark", {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2
+        });
+      });
+    });
+  </script>
+</body>
+</html>

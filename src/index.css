@@ -1,0 +1,668 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --accent: #FFD60A;
+  --accent-ink: #0A0A0A;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --nav-height: 68px;
+
+  /* Spring-like fluid easing everywhere (350-600ms, no linear or default ease) */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 360ms;
+  --dur-med: 460ms;
+  --dur-slow: 560ms;
+
+  /* Live damped liquid scroll physics variables (updated on :root via rAF) */
+  --scroll-progress: 0;
+  --scroll-skew: 0deg;
+  --scroll-lag: 0px;
+  --scroll-drop-scale: 0.85;
+}
+
+html.dark,
+html[data-theme="dark"] {
+  --bg: #000000;
+  --bg-elevated: rgba(16, 16, 18, 0.88);
+  --bg-card: rgba(18, 18, 22, 0.84);
+  --bg-terminal: rgba(10, 10, 12, 0.94);
+  --bg-terminal-bar: #141418;
+  --text: #F5F5F7;
+  --text-muted: #A1A1AA;
+  --text-dim: #71717A;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 214, 10, 0.45);
+  --accent-text: #FFD60A;
+  --accent-soft: rgba(255, 214, 10, 0.12);
+  --success: #4ADE80;
+  --success-ink: #052E16;
+  --danger: #F87171;
+  --grid-dot: transparent;
+  --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+html.light,
+html[data-theme="light"] {
+  --bg: #F7F5EE;
+  --bg-elevated: rgba(255, 253, 248, 0.92);
+  --bg-card: rgba(255, 255, 255, 0.90);
+  --bg-terminal: #EFECE3;
+  --bg-terminal-bar: #E4E0D4;
+  --text: #111113;
+  --text-muted: #4B4B53;
+  --text-dim: #71717A;
+  --border: rgba(17, 17, 19, 0.14);
+  --border-strong: rgba(17, 17, 19, 0.42);
+  --accent-text: #8A6D00;
+  --accent-soft: rgba(255, 214, 10, 0.28);
+  --success: #15803D;
+  --success-ink: #FFFFFF;
+  --danger: #B91C1C;
+  --grid-dot: rgba(17, 17, 19, 0.12);
+  --shadow-card: 0 16px 40px rgba(17, 17, 19, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 12px);
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  transition: background-color 400ms var(--ease-spring), color 400ms var(--ease-spring);
+}
+
+html.light body,
+html[data-theme="light"] body {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Fallback 400ms color crossfade when View Transitions API is unsupported */
+html.theme-crossfade,
+html.theme-crossfade *,
+html.theme-crossfade *::before,
+html.theme-crossfade *::after {
+  transition:
+    background-color 400ms var(--ease-spring),
+    color 400ms var(--ease-spring),
+    border-color 400ms var(--ease-spring) !important;
+}
+
+/* Circular reveal via View Transitions API (no flash) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-body {
+  font-family: var(--font-mono);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#terminal-input:focus-visible {
+  outline: none;
+}
+
+/* ============================================================================
+   LIQUID BUTTONS, GOOEY FILL, MAGNETIC PULL & CLICK/TAP RIPPLE
+   ============================================================================ */
+.liquid-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  --x: 50%;
+  --y: 50%;
+  --mag-x: 0px;
+  --mag-y: 0px;
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  transition:
+    transform var(--dur-med) var(--ease-spring),
+    color var(--dur-fast) var(--ease-spring),
+    border-color var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-med) var(--ease-spring);
+  will-change: transform;
+}
+
+.liquid-btn:active {
+  transform: translate3d(var(--mag-x), var(--mag-y), 0) scale(0.97);
+}
+
+/* Filter applied strictly on the fill layer, never on text */
+.liquid-fill-layer {
+  position: absolute;
+  inset: -6px;
+  z-index: 0;
+  pointer-events: none;
+  filter: url(#liquid-goo);
+}
+
+.liquid-blob {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 240%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  background: var(--liquid-fill, var(--accent));
+  transform: translate3d(-50%, -50%, 0) scale(0);
+  opacity: 0;
+  transition:
+    transform var(--dur-slow) var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-spring);
+  will-change: transform, opacity;
+}
+
+.liquid-btn-primary {
+  --liquid-fill: #FFF066;
+}
+
+.liquid-btn-surface {
+  --liquid-fill: var(--accent);
+}
+
+.liquid-ripple-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.liquid-ripple {
+  position: absolute;
+  left: var(--rx, 50%);
+  top: var(--ry, 50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.34;
+  transform: translate3d(-50%, -50%, 0) scale(0);
+  animation: liquid-ripple-expand 560ms var(--ease-spring) forwards;
+  pointer-events: none;
+}
+
+@keyframes liquid-ripple-expand {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0);
+    opacity: 0.38;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(12);
+    opacity: 0;
+  }
+}
+
+.liquid-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  transition: color var(--dur-fast) var(--ease-spring);
+}
+
+/* Hover liquid blob only on fine-pointer hover-capable devices */
+@media (hover: hover) and (pointer: fine) {
+  .liquid-btn:hover .liquid-blob,
+  .liquid-btn:focus-visible .liquid-blob {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    opacity: 1;
+  }
+
+  .liquid-btn-surface:hover,
+  .liquid-btn-surface:focus-visible {
+    color: var(--accent-ink) !important;
+    border-color: var(--accent) !important;
+  }
+
+  .liquid-btn-surface:hover .liquid-label,
+  .liquid-btn-surface:focus-visible .liquid-label {
+    color: var(--accent-ink) !important;
+  }
+
+  .liquid-btn-primary:hover,
+  .liquid-btn-primary:focus-visible {
+    box-shadow: 0 10px 28px rgba(255, 214, 10, 0.28);
+  }
+}
+
+/* ============================================================================
+   HIGH-LIQUIDITY MODE TOGGLE THUMB & HEADER SCROLL FILAMENT
+   ============================================================================ */
+.mode-liquid-group {
+  position: relative;
+  isolation: isolate;
+}
+
+.mode-liquid-track {
+  position: absolute;
+  inset: 2px;
+  z-index: 0;
+  pointer-events: none;
+  filter: url(#liquid-goo);
+}
+
+.mode-liquid-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--accent);
+  transform-origin: center;
+  transition:
+    transform 540ms var(--ease-spring),
+    width 540ms var(--ease-spring);
+  will-change: transform, width;
+}
+
+.mode-liquid-thumb.is-morphing {
+  animation: liquid-thumb-stretch 540ms var(--ease-spring);
+}
+
+.mode-liquid-drop {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  background: var(--accent);
+  opacity: 0;
+  transition:
+    transform 640ms var(--ease-spring),
+    opacity 320ms var(--ease-spring);
+  will-change: transform, opacity;
+}
+
+.mode-liquid-drop.is-morphing {
+  opacity: 0.95;
+}
+
+@keyframes liquid-thumb-stretch {
+  0% { scale: 1 1; }
+  38% { scale: 1.24 0.82; }
+  72% { scale: 0.94 1.06; }
+  100% { scale: 1 1; }
+}
+
+.header-liquid-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-spring);
+}
+
+.header-liquid-rail[data-active="true"] {
+  opacity: 1;
+}
+
+.header-liquid-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(255, 214, 10, 0.38) 0%, var(--accent) 100%);
+  box-shadow: 0 0 10px rgba(255, 214, 10, 0.55);
+  transform: scaleX(var(--scroll-progress, 0));
+  will-change: transform;
+}
+
+.header-liquid-drop {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--scroll-progress, 0) * 100%);
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--accent);
+  opacity: clamp(0, calc(var(--scroll-progress, 0) * 20), 1);
+  transform: translate3d(-50%, -50%, 0) scale(var(--scroll-drop-scale, 0.85));
+  box-shadow: 0 0 12px rgba(255, 214, 10, 0.85), 0 0 4px rgba(255, 255, 255, 0.7);
+  transition: transform 240ms var(--ease-spring), opacity 240ms var(--ease-spring);
+  will-change: left, transform, opacity;
+}
+
+/* ============================================================================
+   SLIDING LIQUID NAV INDICATOR
+   ============================================================================ */
+.nav-liquid-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  pointer-events: none;
+  transition:
+    transform 480ms var(--ease-spring),
+    width 480ms var(--ease-spring),
+    height 480ms var(--ease-spring),
+    opacity 360ms var(--ease-spring);
+  will-change: transform, width, opacity;
+}
+
+/* ============================================================================
+   HIGH-LIQUIDITY MODE SWITCH (Terminal <-> Classic) + SVG WAVE CURTAIN
+   ============================================================================ */
+.liquid-mode-curtain {
+  position: fixed;
+  top: var(--nav-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.liquid-mode-curtain[data-phase="to-classic"] {
+  visibility: visible;
+  animation: liquid-curtain-up 680ms var(--ease-spring) forwards;
+}
+
+.liquid-mode-curtain[data-phase="to-terminal"] {
+  visibility: visible;
+  animation: liquid-curtain-down 680ms var(--ease-spring) forwards;
+}
+
+.liquid-curtain-wave {
+  position: absolute;
+  left: -8%;
+  width: 116%;
+  height: 145%;
+  top: -22%;
+}
+
+@keyframes liquid-curtain-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0) scaleY(1.12);
+  }
+  42% {
+    opacity: 0.94;
+    transform: translate3d(0, 0%, 0) scaleY(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0) scaleY(0.94);
+  }
+}
+
+@keyframes liquid-curtain-down {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0) scaleY(1.12);
+  }
+  42% {
+    opacity: 0.94;
+    transform: translate3d(0, 0%, 0) scaleY(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0) scaleY(0.94);
+  }
+}
+
+.view-stage {
+  transition:
+    opacity 420ms var(--ease-spring),
+    transform 520ms var(--ease-spring),
+    filter 460ms var(--ease-spring);
+  will-change: transform, opacity, filter;
+}
+
+.view-stage-entering {
+  animation: view-flow-in 580ms var(--ease-spring) both;
+}
+
+.view-stage-exiting {
+  opacity: 0;
+  transform: translate3d(0, -26px, 0) scale(0.965);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+@keyframes view-flow-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.975);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.view-stagger-item {
+  animation: view-flow-in 560ms var(--ease-spring) both;
+  animation-delay: calc(var(--stagger, 0) * 75ms);
+}
+
+/* ============================================================================
+   LIQUID SCROLL FLOW REVEALS & INERTIAL DRIFT
+   ============================================================================ */
+.reveal-section {
+  scroll-margin-top: calc(var(--nav-height) + 12px);
+  transform: translate3d(0, var(--scroll-lag, 0px), 0) skewY(var(--scroll-skew, 0deg));
+  transform-origin: center top;
+  will-change: transform;
+}
+
+.reveal-child {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.98);
+  filter: blur(5px);
+  transition:
+    opacity 580ms var(--ease-spring),
+    transform 640ms var(--ease-spring),
+    filter 580ms var(--ease-spring);
+  transition-delay: calc(var(--stagger-index, 0) * 80ms);
+  will-change: transform, opacity, filter;
+}
+
+.reveal-section.is-visible .reveal-child {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* ============================================================================
+   SMOOTH ACCORDIONS (No display:none killing transitions)
+   ============================================================================ */
+.accordion-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 440ms var(--ease-spring),
+    opacity 380ms var(--ease-spring);
+}
+
+.accordion-shell[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* ============================================================================
+   FORM SUBMIT MORPHING & ERROR SHAKE
+   ============================================================================ */
+.submit-morph-btn {
+  min-height: 44px;
+  transition:
+    transform 460ms var(--ease-spring),
+    width 460ms var(--ease-spring),
+    border-radius 460ms var(--ease-spring),
+    background-color 400ms var(--ease-spring),
+    color 380ms var(--ease-spring),
+    box-shadow 440ms var(--ease-spring);
+}
+
+.submit-morph-btn[data-state="loading"] {
+  width: 52px;
+  padding-left: 0;
+  padding-right: 0;
+  border-radius: 9999px;
+}
+
+.submit-morph-btn[data-state="success"] {
+  width: 158px;
+  border-radius: 9999px;
+  background-color: var(--success) !important;
+  color: var(--success-ink) !important;
+}
+
+.submit-morph-btn[data-state="error"] {
+  animation: gentle-shake 440ms var(--ease-spring);
+}
+
+@keyframes gentle-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-7px, 0, 0); }
+  40% { transform: translate3d(6px, 0, 0); }
+  60% { transform: translate3d(-4px, 0, 0); }
+  80% { transform: translate3d(3px, 0, 0); }
+}
+
+.morph-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2.5px solid rgba(10, 10, 10, 0.22);
+  border-top-color: var(--accent-ink);
+  animation: morph-spin 680ms cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes morph-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Cursor blink */
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: cursor-blink 1s step-end infinite;
+}
+
+/* ============================================================================
+   REDUCED MOTION SUPPORT
+   ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cursor-blink,
+  .liquid-ripple,
+  .view-stage-entering,
+  .view-stagger-item,
+  .submit-morph-btn[data-state="error"],
+  .morph-spinner,
+  .mode-liquid-thumb.is-morphing,
+  .liquid-mode-curtain {
+    animation: none !important;
+  }
+
+  .liquid-mode-curtain {
+    display: none !important;
+  }
+
+  .liquid-blob,
+  .mode-liquid-drop {
+    display: none !important;
+  }
+
+  .liquid-btn {
+    transform: none !important;
+    transition: background-color 1ms, color 1ms, border-color 1ms !important;
+  }
+
+  .liquid-btn-surface:hover,
+  .liquid-btn-surface:focus-visible {
+    background-color: var(--accent) !important;
+    color: var(--accent-ink) !important;
+  }
+
+  .reveal-section,
+  .reveal-child {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+
+  .nav-liquid-pill,
+  .mode-liquid-thumb,
+  .accordion-shell,
+  .view-stage,
+  .submit-morph-btn {
+    transition-duration: 1ms !important;
+  }
+}
