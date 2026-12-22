@@ -65,7 +65,7 @@ export function LearningPage({
               <ul className="grid gap-3">
                 {PORTFOLIO_DATA.learning.tryHackMe.map((item) => {
                   const isActive =
-                    item.status === 'Done' || item.status === 'Finishing';
+                    item.status === 'Done' || item.status === 'In Progress';
                   return (
                     <li
                       key={item.name}
