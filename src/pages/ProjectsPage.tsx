@@ -94,22 +94,28 @@ export function ProjectsPage({
                     className="flex flex-wrap items-center justify-between gap-2.5 border-t pt-3.5"
                     style={{ borderColor: 'var(--border)' }}
                   >
-                    <LiquidLink
-                      href={proj.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant="surface"
-                      reducedMotion={reducedMotion}
-                      className="inline-flex max-w-[190px] items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs"
-                      style={{
-                        borderColor: 'var(--border)',
-                        backgroundColor: 'var(--bg)',
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      <span className="truncate">{proj.github}</span>
-                      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    </LiquidLink>
+                    {proj.githubUrl ? (
+                      <LiquidLink
+                        href={proj.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="surface"
+                        reducedMotion={reducedMotion}
+                        className="inline-flex max-w-[190px] items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs"
+                        style={{
+                          borderColor: 'var(--border)',
+                          backgroundColor: 'var(--bg)',
+                          color: 'var(--text-muted)',
+                        }}
+                      >
+                        <span className="truncate">{proj.github}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      </LiquidLink>
+                    ) : (
+                      <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                        {proj.github}
+                      </span>
+                    )}
 
                     <LiquidButton
                       type="button"
