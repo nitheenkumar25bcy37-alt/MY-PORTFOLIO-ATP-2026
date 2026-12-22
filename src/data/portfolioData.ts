@@ -95,18 +95,18 @@ export const PORTFOLIO_DATA: PortfolioData = {
   profilePhoto: '/src/assets/images/nitheen_exact_portrait_1796540201390.jpg',
   roles: [
     'Cybersecurity Student',
-    'Aspiring Penetration Tester',
-    'Security Tool Builder',
+    'Aspiring Security Engineer',
+    'Learning AI & Cybersecurity',
   ],
   about: {
     summary:
-      'I am a B.Tech CSE (Cyber Security) undergraduate at IIIT Kottayam focused on building practical security tools, understanding network and web vulnerabilities, and sharpening offensive security fundamentals.',
-    goal: 'Goal: Cybersecurity internship in 2027.',
+      'I am a B.Tech CSE (Cyber Security) undergraduate at IIIT Kottayam, learning how to investigate suspicious activity, build practical security tools, and make threat detection decisions easier to explain.',
+    goal: 'Seeking a security engineering, threat detection, incident response, or AI security internship from May to mid-August 2027.',
   },
   statusCard: {
     status: 'learning',
-    focus: 'Jr Pentester',
-    next: 'Web App Pentesting',
+    focus: 'Email security & threat detection',
+    next: 'Defensive security labs',
   },
   education: {
     degree: 'B.Tech CSE (Cyber Security)',
@@ -121,7 +121,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
     ],
   },
   skills: [
-    { group: 'Languages', items: ['Python', 'Java', 'JavaScript', 'C++'] },
+    { group: 'Programming (coursework & projects)', items: ['Python', 'Java', 'JavaScript', 'C++'] },
     { group: 'Web', items: ['HTML & CSS', 'React.js', 'Node.js', 'Tailwind CSS'] },
     {
       group: 'Cybersecurity',
@@ -133,41 +133,41 @@ export const PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'netra-mail',
       name: 'NETRA-Mail',
-      summary: 'Email phishing detector.',
+      summary: 'Team project exploring explainable detection of suspicious emails.',
       tags: ['Python', 'Cybersecurity', 'Email Security'],
-      github: 'github.com/nk_vibes27/netra-mail',
-      githubUrl: 'https://github.com/nk_vibes27',
+      github: 'Private team project',
+      githubUrl: '',
       learned:
-        'Implemented SPF, DKIM, and DMARC header inspection alongside URL entropy and lexical scoring to flag spoofed and credential-harvesting emails.',
+        'Email authentication results and link signals need context. For example, a synthetic billing email can look suspicious even when legitimate. Comparing benign and suspicious examples helps identify false positives and improve detection without relying on authentication alone.',
     },
     {
       id: 'phishing-shield-ai',
       name: 'Phishing Shield AI',
-      summary: 'Chrome extension for phishing detection.',
+      summary: 'Portfolio project exploring phishing detection in a browser extension.',
       tags: ['JavaScript', 'Chrome Extension', 'Web Security'],
-      github: 'github.com/nk_vibes27/phishing-shield-ai',
-      githubUrl: 'https://github.com/nk_vibes27',
+      github: 'No public repository linked',
+      githubUrl: '',
       learned:
-        'Built real-time DOM and URL analysis inside Manifest V3 content scripts to detect homograph domains and suspicious credential forms before submission.',
+        'Browser security projects helped me understand why page and URL indicators should be evaluated together, and why suspicious signals do not automatically prove a page is malicious.',
     },
     {
-      id: 'hackathon-email-threat',
-      name: 'SentinelMail AI',
-      summary: 'AI-powered email threat detection platform.',
-      tags: ['Python', 'AI', 'Threat Detection'],
-      github: 'github.com/nk_vibes27/sentinelmail-ai',
-      githubUrl: 'https://github.com/nk_vibes27',
+      id: 'network-resilience',
+      name: 'Network Resilience Analyzer',
+      summary: 'Course project modelling communication network resilience using graph analysis.',
+      tags: ['Python', 'NetworkX', 'Network Resilience'],
+      github: 'View on GitHub',
+      githubUrl: 'https://github.com/nitheenkumar25bcy37-alt/network-resilence',
       learned:
-        'Combined social-engineering language heuristics with attachment metadata triage in a rapid hackathon prototype for security analysts.',
+        'Explored how the structure of a sample network affects resilience when devices fail. The public repository includes a notebook, plots, and a report.',
     },
   ],
   learning: {
-    goal: 'Cybersecurity internship in 2027',
+    goal: 'Summer 2027 security engineering internship (May to mid-August)',
     tryHackMe: [
       { name: 'Pre Security', status: 'Done' },
-      { name: 'Cyber Security 101', status: 'Finishing' },
-      { name: 'Jr Penetration Tester', status: 'Next' },
-      { name: 'Web Application Pentesting', status: 'Planned' },
+      { name: 'Cyber Security 101', status: 'Done' },
+      { name: 'SEC1 exam preparation', status: 'In Progress' },
+      { name: 'Security engineering and defensive labs', status: 'Planned' },
     ],
     packetJourney: [
       {
@@ -184,27 +184,27 @@ export const PORTFOLIO_DATA: PortfolioData = {
       },
       {
         title: 'Cyber Security 101',
+        state: 'done',
+        statusLabel: 'Completed',
+        note: 'Completed the TryHackMe Cyber Security 101 learning path in December 2026.',
+      },
+      {
+        title: 'SEC1 preparation',
         state: 'current',
-        statusLabel: 'Finishing',
-        note: 'Wrapping up TryHackMe Cyber Security 101 rooms across offensive and defensive basics.',
+        statusLabel: 'Preparing',
+        note: 'Revising cybersecurity fundamentals using hands-on practice labs before attempting the separate certification exam.',
       },
       {
-        title: 'Jr Penetration Tester',
-        state: 'future',
-        statusLabel: 'Up Next',
-        note: 'Structured enumeration, exploitation methodology, privilege escalation, and reporting.',
-      },
-      {
-        title: 'Web App Pentesting',
+        title: 'Security Engineering',
         state: 'future',
         statusLabel: 'Planned',
-        note: 'Deep dive into OWASP Top 10, authentication flaws, APIs, and manual web testing.',
+        note: 'Explore application security, threat detection, incident response and defensive applications of AI.',
       },
       {
         title: 'Internship 2027',
         state: 'future',
         statusLabel: 'Target',
-        note: 'Applying security tooling and pentesting skills in a 2027 cybersecurity internship.',
+        note: 'Seeking a May to mid-August 2027 internship to learn from security practitioners and contribute to defensive projects.',
       },
     ],
   },
@@ -214,17 +214,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
       issuer: 'TryHackMe',
       status: 'Completed',
     },
-    {
-      name: 'TryHackMe Cyber Security 101',
-      issuer: 'TryHackMe',
-      status: 'In Progress',
-    },
   ],
   links: {
     github: {
       label: 'GitHub',
-      handle: 'nk_vibes27',
-      url: 'https://github.com/nk_vibes27',
+      handle: 'nitheenkumar25bcy37-alt',
+      url: 'https://github.com/nitheenkumar25bcy37-alt',
     },
     linkedin: {
       label: 'LinkedIn',
