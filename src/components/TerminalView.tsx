@@ -274,7 +274,7 @@ export function TerminalView({
       case 'projects': {
         PORTFOLIO_DATA.projects.forEach((p) => {
           pushLine(`• ${p.name} (${p.id}) — ${p.summary}`, 'accent');
-          pushLine(`  Tags: ${p.tags.join(', ')} | ${p.github}`, 'muted');
+          pushLine(`  Tags: ${p.tags.join(', ')} | ${p.githubUrl || p.github}`, 'muted');
         });
         pushLine("Tip: run 'project <name>' for details.", 'muted');
         break;
@@ -299,7 +299,7 @@ export function TerminalView({
         pushLine(proj.name, 'accent');
         pushLine(`Summary: ${proj.summary}`);
         pushLine(`Tech: ${proj.tags.join(', ')}`);
-        pushLine(`Repo: ${proj.github}`, 'muted');
+        pushLine(`Source: ${proj.githubUrl || proj.github}`, 'muted');
         pushLine(`What I learned: ${proj.learned}`);
         break;
       }
